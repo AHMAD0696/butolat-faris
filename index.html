@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.11.08-r36">
+<meta name="build" content="2026.11.15-r38">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -1096,6 +1096,22 @@ html[data-theme="dark"] .wtab.on{background:var(--red);border-color:var(--red);c
 .pf-ev-sc b{font-size:16px;font-weight:800}.pf-ev-sc small{font-size:9px;opacity:.8}
 .pf-ev .pf-ev-b{margin-top:.7rem}.pf-ev.fold .pf-ev-b{display:none}
 .pf-ev .pf-ev-hd svg:last-child{transition:transform .15s}.pf-ev:not(.fold) .pf-ev-hd svg:last-child{transform:rotate(180deg)}
+.cesf-eds{display:flex;flex-direction:column;gap:.7rem;margin-bottom:.8rem}
+.cesf-ed{--c:var(--navy);border:1px solid var(--brd);border-radius:14px;background:var(--sur);overflow:hidden;border-inline-start:4px solid var(--c)}
+.cesf-ed-hd{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;flex-wrap:wrap}
+.cesf-ed-ic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);display:flex;align-items:center;justify-content:center;flex:none}
+.cesf-ed-t{flex:1;min-width:180px}.cesf-ed-t b{display:block;font-size:13px}.cesf-ed-t small{display:block;color:var(--gray);font-size:10.5px;margin-top:2px}
+.cesf-ed-acts{display:flex;gap:.35rem}
+.cesf-ed.open .cesf-ed-acts .btn:first-child{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cesf-ed-b{padding:0 .9rem .9rem;border-top:1px dashed var(--brd)}
+.cesf-grps{display:flex;flex-direction:column;gap:.6rem;margin:.8rem 0 .5rem}
+.cesf-grp{background:var(--bg);border:1px solid var(--brd);border-radius:12px;padding:.6rem .7rem}
+.cesf-grp-h{display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem}
+.cesf-grp-ic{color:var(--c);display:flex}
+.cesf-gt{flex:1;font-weight:700;font-size:13px;padding:7px 10px;border:1.5px solid var(--brd);border-radius:9px;background:var(--sur);color:var(--txt);font-family:inherit}
+.cesf-gi{width:100%;font-size:12.5px;line-height:1.8;padding:8px 10px;border:1.5px solid var(--brd);border-radius:9px;background:var(--sur);color:var(--txt);font-family:inherit;resize:vertical}
+.cesf-iq{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--brd)}
+.cesf-iq-t{font-size:11.5px;color:var(--gray);margin-bottom:.6rem;display:flex;gap:.3rem;align-items:flex-start;line-height:1.7}
 .rform{background:var(--sur);border-radius:var(--r);border:1px solid var(--brd);box-shadow:var(--sh);padding:1.6rem;max-width:640px}
 .addcat-outer{background:none;border:none;box-shadow:none;padding:0;max-width:none}
 .addcat-row{display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap;flex-direction:row-reverse}
@@ -4673,7 +4689,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.11.08-r36</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.11.15-r38</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -5841,6 +5857,47 @@ var FA={
   /* صلاحية البيانات للحفظ فوقها: قاعدة فارغة تماماً (null) أو حالة كاملة فيها البطولات.
      رد ناقص/مغاير الشكل ⇒ لا حفظ إطلاقاً (كان يُعدّ «ناجحاً» فيُكتب الافتراضي فوق الإنتاج). */
   _stateOK:function(d){return d===null||d===undefined||(d&&typeof d==='object'&&Array.isArray(d.tournaments));},
+  /* ===== تحميل سريع: إن كانت نسخة الخادم هي نفسها المحفوظة على الجهاز لا نعيد تنزيل الحالة =====
+     الحالة الكاملة عدة ميغابايت — كانت تُنزَّل مع كل دخول (ومرتين: عند الإقلاع ثم بعد الرمز).
+     الآن: طلب خفيف لرقم النسخة ← مطابقة مع الذاكرة المحلية ← دخول فوري، وإلا التنزيل المعتاد. */
+  loadStateFast:function(uid){
+    var self=this;
+    if(!self.token||!uid)return self.loadState();
+    var t0=Date.now();
+    var finish=function(st,rev,how){
+      self.loading=false;self._rev=rev;
+      try{self._secSetBase(st,st._secrev,st._secseq);}catch(e){self._secBase=null;}
+      self.loadOK=true;faWarnClear();
+      try{faIndexIds(st);}catch(e){}
+      try{console.info('[FA] ⚡ '+how+' ('+String(rev).slice(0,8)+') في '+(Date.now()-t0)+'ms');}catch(e){}
+      STC.hit=how;
+      return st;
+    };
+    return Promise.all([self.refreshRev(),stcGet(uid).catch(function(){return null;})]).then(function(rr){
+      var rev=rr[0],c=rr[1];
+      if(!rev||!c||!c.state||!self._stateOK(c.state)||!Array.isArray(c.state.tournaments))return self.loadState();
+      /* ١) نفس النسخة: المحلية كما هي */
+      if(c.rev===rev&&(!c.state._rev||c.state._rev===rev))return finish(c.state,rev,'دخول من النسخة المحلية');
+      /* ٢) تغيّرت النسخة والمحلية تحمل أرقام الأقسام: نجلب الأقسام المتغيّرة فقط (fa_state_sync2) */
+      if(!c.state._secrev||typeof c.state._secrev!=='object'||self._syncNA)return self.loadState();
+      try{self._secSetBase(c.state,c.state._secrev,c.state._secseq);}catch(e){self._secBase=null;}
+      if(!self._secBase||!self._secRev)return self.loadState();
+      self._rev=c.rev;
+      return self._sync().then(function(res){
+        if(!res||res.fallback||!res.rev){self._secBase=null;self._secRev=null;return self.loadState();}
+        var remote=self._secRebuild(res);
+        if(!self._stateOK(remote)||!Array.isArray(remote.tournaments)){self._secBase=null;self._secRev=null;return self.loadState();}
+        Object.keys(c.state).forEach(function(k){if(k.charAt(0)==='_'&&!(k in remote))remote[k]=c.state[k];});
+        remote._rev=res.rev;
+        if(res.secrev)remote._secrev=Object.assign({},res.secrev);
+        if(res.secseq)remote._secseq=Object.assign({},res.secseq);
+        var ks=Object.keys(res.sec||{});
+        var st=finish(remote,res.rev,'تحديث '+ks.length+' قسم من النسخة المحلية');
+        try{stcPut(st);}catch(e){}
+        return st;
+      }).catch(function(e){console.warn('[FA] المزامنة الجزئية تعذّرت — تنزيل كامل',e&&e.message);self._secBase=null;self._secRev=null;return self.loadState();});
+    }).catch(function(){return self.loadState();});
+  },
   loadState:function(){
     var self=this;
     /* كان يُصفَّر loadOK هنا مع كل سحب دوري، فأي حفظ يقع أثناء الطلب يُرفض ثم يُستبدل DB ويضيع التعديل.
@@ -5865,6 +5922,8 @@ var FA={
         try{faIndexIds(r.data);}catch(e){}
         /* الرقم قد يكون في عمود مستقل لا داخل البيانات: نأخذه من الخادم فوراً */
         if(!self._rev){try{self.refreshRev();}catch(e){}}
+        /* نسخة محلية بعد التنزيل — الدخول القادم يتحقق من رقم النسخة فقط ولا يعيد التنزيل */
+        try{stcPut(r.data);}catch(e){}
         return r.data||null;
       });
     }
@@ -8606,7 +8665,7 @@ function playerSessionStart(res,nid,onErr,pin,gd){
   /* رمز قديم (٤ أرقام) أو مؤقت: رمز جديد من ٦ أرقام قبل الدخول */
   var go=function(){if(pin&&(res.must_change||(res.pin_len&&res.pin_len<6))){loadHide();closeNidAct();pinUpgradeOpen(pin,go0,res.must_change?'temp':'upgrade');}else go0();};
   if(!FA.token){go();return;}
-  FA.loadState().then(function(st){if(st&&st.tournaments)DB=migrate(st)||DB;go();})
+  FA.loadStateFast(res.id).then(function(st){if(st&&st.tournaments)DB=migrate(st)||DB;go();})
     .catch(function(e){loadHide();if(onErr)onErr('تعذّر تحميل بياناتك — '+String(e&&e.message||e).slice(0,80));});
 }
 /* ================= حساب ولي الأمر =================
@@ -9089,7 +9148,7 @@ function faLoginSuccess(u,pass){
       loadVerified('تم التحقق','مرحباً '+(u.name||'')+' — جارٍ تجهيز جلستك…');
       loadStep('جارٍ تحميل بياناتك…',u.name||'');
       /* refresh state from cloud on login so we have latest, then enter */
-      FA.loadState().then(function(state){if(state&&state.tournaments){DB=migrate(state)||DB;try{obRestore(state,u.id);}catch(e){}}}).catch(function(e){
+      FA.loadStateFast(u.id).then(function(state){if(state&&state.tournaments){DB=migrate(state)||DB;try{obRestore(state,u.id);}catch(e){}}}).catch(function(e){
         console.error('[FA] ⛔ فشل تحميل البيانات بعد الدخول',e);faWarnBanner();
       }).then(function(){
         var mem=DB.users.find(function(x){return x.id===u.id;});
@@ -9131,6 +9190,48 @@ function doLoginLocal(name,pass){
   CU=Object.assign({},u);loginOK();
   if(u.mustChange||((DB.joinReqs||[]).find(function(r){return normName(r.name)===normName(name)&&r.mustChange;})))
     setTimeout(function(){alert('دخلت برمز مؤقت — يرجى تغييره الآن من «ملفي الشخصي».');},400);
+}
+/* ================= ذاكرة الحالة المحلية (IndexedDB) =================
+   تُحفظ آخر حالة نُزّلت لكل مستخدم مع رقم نسختها. عند الدخول أو فتح الصفحة
+   يُسأل الخادم عن رقم النسخة فقط (بضع بايتات) — إن طابق المحفوظ دخلنا فوراً. */
+var STC={db:null,hit:false,NAME:'faris_state',STORE:'st',MAX_DAYS:14};
+function stcOpen(){
+  if(STC.db)return Promise.resolve(STC.db);
+  return new Promise(function(res,rej){
+    try{
+      if(!window.indexedDB)return rej(new Error('no-idb'));
+      var rq=indexedDB.open(STC.NAME,1);
+      rq.onupgradeneeded=function(){var d=rq.result;if(!d.objectStoreNames.contains(STC.STORE))d.createObjectStore(STC.STORE,{keyPath:'uid'});};
+      rq.onsuccess=function(){STC.db=rq.result;res(STC.db);};
+      rq.onerror=function(){rej(rq.error||new Error('idb'));};
+      rq.onblocked=function(){rej(new Error('blocked'));};
+    }catch(e){rej(e);}
+  });
+}
+function stcGet(uid){
+  return stcOpen().then(function(d){return new Promise(function(res,rej){
+    try{var tx=d.transaction(STC.STORE,'readonly'),rq=tx.objectStore(STC.STORE).get(String(uid));
+      rq.onsuccess=function(){var v=rq.result||null;if(v&&Date.now()-(v.at||0)>STC.MAX_DAYS*86400000)v=null;res(v);};
+      rq.onerror=function(){rej(rq.error);};
+    }catch(e){rej(e);}
+  });});
+}
+/* يُستدعى بعد كل تنزيل كامل ناجح برمز جلسة؛ الكتابة خارج مسار الدخول */
+function stcPut(state){
+  var me=state&&state._me,uid=me&&me.id,rev=state&&state._rev;
+  if(!uid||!rev||!Array.isArray(state.tournaments))return;
+  setTimeout(function(){
+    stcOpen().then(function(d){
+      try{var tx=d.transaction(STC.STORE,'readwrite'),st=tx.objectStore(STC.STORE);
+        st.put({uid:String(uid),rev:rev,role:me.role||'',at:Date.now(),state:state});
+        /* تنظيف القديم */
+        var cur=st.openCursor();cur.onsuccess=function(){var c=cur.result;if(!c)return;var v=c.value;if(v&&v.uid!==String(uid)&&Date.now()-(v.at||0)>STC.MAX_DAYS*86400000)c.delete();c.continue();};
+      }catch(e){}
+    }).catch(function(){});
+  },50);
+}
+function stcClear(){
+  return stcOpen().then(function(d){return new Promise(function(res){try{var tx=d.transaction(STC.STORE,'readwrite');tx.objectStore(STC.STORE).clear();tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}catch(e){res(false);}});}).catch(function(){return false;});
 }
 /* ================= حفظ الجلسة =================
    تبقى الجلسة فعّالة بعد تحديث الصفحة حتى تنتهي مدتها أو يخرج المستخدم.
@@ -26734,10 +26835,34 @@ function ceCand(id){return ceCands().find(function(x){return x.id===id;})||null;
 /* النطاق والصلاحيات: الإدارة والمشرف (اللجان) كل الفروع — مدير الفرع فرعه */
 function ceSelCan(cand){var r=ceRole();if(r==='admin'||r==='sup')return true;if(r==='mgr')return !cand||!cand.branch||ceBranches().indexOf(cand.branch)>-1;return false;}
 function ceSelScope(){var r=ceRole(),all=ceCands();if(r==='admin'||r==='sup')return all;if(r==='mgr'){var brs=ceBranches();return all.filter(function(x){return !x.branch||brs.indexOf(x.branch)>-1;});}return [];}
-function ceSelItems(k){var out=[];(CESEL_FORMS[k].groups||[]).forEach(function(gp){gp[1].forEach(function(t){out.push([gp[0],t]);});});return out;}
+/* محاور النماذج وبنودها: الافتراضية أو المخصّصة من الإعدادات (settings.sel.forms[k]) */
+function ceSelGroups(k){var s=ceSelSet(),c=s.forms&&s.forms[k];return (Array.isArray(c)&&c.some(function(g2){return g2&&Array.isArray(g2[1])&&g2[1].length;}))?c:CESEL_FORMS[k].groups;}
+/* كل نموذج محفوظ يحمل نسخة بنوده (f.items) — فتغيير البنود لاحقاً لا يُخلّ بدرجاته */
+function ceSelItems(k,f){
+  if(f&&Array.isArray(f.items)&&f.items.length)return f.items;
+  var out=[];(ceSelGroups(k)||[]).forEach(function(gp){gp[1].forEach(function(t){out.push([gp[0],t]);});});return out;
+}
+function ceSelGroupsOf(k,f){
+  if(!(f&&Array.isArray(f.items)&&f.items.length))return ceSelGroups(k);
+  var out=[],m={};f.items.forEach(function(it){var g2=it[0]||'';if(!m[g2]){m[g2]=[g2,[]];out.push(m[g2]);}m[g2][1].push(it[1]);});return out;
+}
+/* قرار إداري: تخطّي المراحل السابقة والدخول في مرحلة مباشرة (مدير النظام أو المدير الفني) */
+function ceSelSkipCan(x){var r=ceRole(),s=ceSelSet();return !!(x&&ceSelCan(x)&&(r==='admin'||(s.td&&CU&&s.td===CU.id)));}
+function ceSelSkipTo(cid,k){
+  var x=ceCand(cid);if(!x||!ceSelSkipCan(x)||CESEL_ACTIVE.indexOf(k)<0)return;
+  var from=x.stage||'screen',fromL=(CESEL_ST[from]||CESEL_ST.screen)[0],toL=CESEL_ST[k][0];
+  askConfirm('الانتقال بالمرشح «'+x.name+'» إلى مرحلة «'+toL+'» مباشرة دون اجتياز ما قبلها؟ يُسجَّل ذلك في ملفه كقرار إداري.',function(){
+    x.skips=x.skips||[];x.skips.push({from:from,to:k,by:CU.name,at:Date.now()});
+    x.stage=k;
+    ceCandLog(x,'تخطٍّ: '+fromL+' ← '+toL+' — قرار إداري ('+CU.name+')');
+    logA('اختيار المدربين — '+x.name+': تخطّي إلى '+toL,'flag','#d97706');
+    sv();CESEL.tab=k;rCECand();
+  },'نعم، انتقل');
+}
+function ceSelSkipBtn(x,k){return ceSelSkipCan(x)?'<div style="margin-top:.8rem"><button class="btn btn-o" onclick="ceSelSkipTo(\''+x.id+'\',\''+k+'\')">'+ic('flag',13)+' الانتقال لهذه المرحلة مباشرة (تخطّي ما قبلها)</button><br><small style="color:var(--gray);display:block;margin-top:.4rem">صلاحية مدير النظام والمدير الفني — يُسجَّل في سجل المرشح</small></div>':'';}
 /* الدرجة: لا يُحتسب الفارغ صفراً — النتيجة النهائية فقط عند اكتمال كل البنود */
 function ceSelScore(k,f){
-  if(!f||!f.sc)return null;var F=CESEL_FORMS[k],items=ceSelItems(k),mx=F.max,sum=0,n=0,lowItem=false,grp={};
+  if(!f||!f.sc)return null;var F=CESEL_FORMS[k],items=ceSelItems(k,f),mx=F.max,sum=0,n=0,lowItem=false,grp={};
   items.forEach(function(it,i){var v=+f.sc[i];if(v>0){sum+=v;n++;if(F.minAxis&&v<F.minAxis)lowItem=true;if(!grp[it[0]])grp[it[0]]={s:0,n:0};grp[it[0]].s+=v;grp[it[0]].n++;}});
   if(!n)return null;
   var lowGroup=false;if(F.minAxis)Object.keys(grp).forEach(function(g2){if(grp[g2].s/grp[g2].n<F.minAxis)lowGroup=true;});
@@ -26901,7 +27026,7 @@ function ceCandFormTab(x,k,can){
   var idx=CESEL_ACTIVE.indexOf(k),cur=CESEL_ORDER.indexOf(x.stage);
   var reachable=cur>=idx||x.stage==='hired'||!!f;
   h+=ceSelStageHead(k);
-  if(!reachable)return h+'<div class="cesel-empty">'+ic('lock',26)+'<b>هذه المرحلة لم تبدأ بعد</b><small>لا يُفتح نموذجها قبل اجتياز المرحلة السابقة واعتمادها</small></div>';
+  if(!reachable)return h+'<div class="cesel-empty">'+ic('lock',26)+'<b>هذه المرحلة لم تبدأ بعد</b><small>لا يُفتح نموذجها قبل اجتياز المرحلة السابقة واعتمادها</small>'+ceSelSkipBtn(x,k)+'</div>';
   if(k==='trial')h+=ceSelLinksHTML(x,'trial');
   if(!f){
     if(k==='interview'&&can)h+=ceSelScheduleHTML(x);
@@ -26923,14 +27048,14 @@ function ceSelScheduleHTML(x){
 function ceSelScheduleSave(id){var x=ceCand(id);if(!x||!ceSelCan(x))return;if(!x.forms)x.forms={};var f=x.forms.interview||(x.forms.interview={sc:{},notes:{},draft:true});f.when=gv('cesch-when');f.mode=gv('cesch-mode');f.link=gv('cesch-link');if(!f.at)f.draft=true;ceCandLog(x,'موعد المقابلة: '+(f.when?new Date(f.when).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'}):'—')+' ('+(f.mode==='live'?'حضوري':'زوم')+')');sv();rCECand();}
 /* عرض نموذج معبّأ */
 function ceSelFormView(x,k,f,can,evalId){
-  var F=CESEL_FORMS[k],items=ceSelItems(k),sc=ceSelScore(k,f),d=f.dec?ceSelDecLbl(k,f.dec):null,fin=ceSelFinal(f),appr=ceSelApproved(k,f);
+  var F=CESEL_FORMS[k],items=ceSelItems(k,f),nG=ceSelGroupsOf(k,f).length,sc=ceSelScore(k,f),d=f.dec?ceSelDecLbl(k,f.dec):null,fin=ceSelFinal(f),appr=ceSelApproved(k,f);
   var h='<div class="xcard" style="--c:'+(d?d[2]:CESEL_ST[k]&&CESEL_ST[k][1]||'var(--navy)')+'">';
   h+='<div class="xcard-top">'+(fin?(appr?'<span class="badge approved">'+ic('check',10)+' معتمد ومقفل</span>':'<span class="badge pending">بانتظار الاعتماد</span>'):'<span class="badge" style="background:var(--bg);color:var(--amber)">مسودة</span>')+(f.etype?'<span class="badge" style="background:var(--bg)">'+esc((F.extra.find(function(e){return e[0]==='etype';})[3].find(function(o){return o[0]===f.etype;})||[])[1]||'')+'</span>':'')+'<span style="margin-inline-start:auto;font-size:10.5px;color:var(--gray)">'+(f.via==='link'?ic('whistle',10)+' عبر رابط مدير الفرع • ':'')+esc(f.by||'')+(f.at?' • '+esc(new Date(f.at).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'})):'')+'</span></div>';
   var meta=[];(F.extra||[]).forEach(function(e){var v=f[e[0]];if(!v)return;if(e[2]==='opts')v=(e[3].find(function(o){return o[0]===v;})||[])[1]||v;else if(e[2]==='date')v=tdDayLabel(v);else if(e[2]==='datetime-local')v=new Date(v).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short'});meta.push(e[1]+': '+v);});if(f.br)meta.push('الفرع: '+f.br);
   if(meta.length)h+='<div class="xcard-m">'+meta.map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div>';
   /* الدرجات */
   h+='<div class="at-wrap"><table class="at cesel-vt"><thead><tr><th>م</th><th>عنصر التقييم</th><th>الدرجة</th><th>ملاحظات</th></tr></thead><tbody>';
-  var lastG='';items.forEach(function(it,i){if(it[0]!==lastG&&F.groups.length>1){lastG=it[0];h+='<tr class="cesel-gr"><td colspan="4">'+esc(it[0])+'</td></tr>';}var v=f.sc&&f.sc[i];h+='<tr><td>'+ceN(i+1)+'</td><td>'+esc(it[1])+'</td><td style="font-weight:800;color:'+(v?(F.minAxis&&v<F.minAxis?'var(--red)':'var(--txt)'):'var(--gray)')+'">'+(v?ceN(v):'—')+'</td><td style="font-size:11px;color:var(--gray)">'+esc((f.notes||{})[i]||'')+'</td></tr>';});
+  var lastG='';items.forEach(function(it,i){if(it[0]!==lastG&&nG>1){lastG=it[0];h+='<tr class="cesel-gr"><td colspan="4">'+esc(it[0])+'</td></tr>';}var v=f.sc&&f.sc[i];h+='<tr><td>'+ceN(i+1)+'</td><td>'+esc(it[1])+'</td><td style="font-weight:800;color:'+(v?(F.minAxis&&v<F.minAxis?'var(--red)':'var(--txt)'):'var(--gray)')+'">'+(v?ceN(v):'—')+'</td><td style="font-size:11px;color:var(--gray)">'+esc((f.notes||{})[i]||'')+'</td></tr>';});
   h+='</tbody></table></div>';
   /* النتيجة مستقلة عن القرار */
   h+='<div class="cesel-tot">'+(sc?'<span>المجموع <b>'+ceN(sc.sum)+'</b> / '+ceN(sc.max)+'</span><span class="cesel-pct" style="color:'+ceGrade(sc.pct).c+'">'+(sc.done?ceN(sc.pct)+'٪':'—')+'</span>'+(sc.done?'':'<span style="color:var(--amber)">غير مكتمل — بقي '+ceN(sc.total-sc.n)+' بنداً، لا تُحتسب نتيجة نهائية</span>')+(sc.done&&F.minAxis&&sc.lowItem?'<span style="color:'+(sc.low?'var(--red)':'var(--amber)')+'">عنصر أقل من '+ceN(F.minAxis)+(sc.low?'':' (غير مطبّق)')+'</span>':'')+(sc.done?'<span style="color:var(--gray)">حسب الدرجة: <b style="color:'+ceSelDecLbl(k,ceSelAuto(k,sc))[2]+'">'+esc(ceSelDecLbl(k,ceSelAuto(k,sc))[1])+'</b></span>':''):'<span style="color:var(--gray)">لم تُدخل درجات</span>')+'</div>';
@@ -26981,7 +27106,7 @@ function ceSelRetry(id){var x=ceCand(id);if(!x||!x.forms||!x.forms.trial)return;
 /* ---------- الالتحاق ---------- */
 function ceCandOnbHTML(x,can){
   var o=x.onb||{},h='<div class="cesel-sh"><div><h3>الالتحاق بالفرع</h3><p>بعد اجتياز التجربة العملية — لكل خطوة مسؤول وتاريخ وحالة وملاحظة</p></div></div>';
-  if(CESEL_ORDER.indexOf(x.stage)<CESEL_ORDER.indexOf('onb')&&x.stage!=='hired'&&x.stage!=='reserve'&&x.stage!=='rejected')h+='<div class="jnote" style="margin-bottom:.6rem">'+ic('info',12)+' تبدأ هذه الخطوات بعد اعتماد التجربة العملية.</div>';
+  if(CESEL_ORDER.indexOf(x.stage)<CESEL_ORDER.indexOf('onb')&&x.stage!=='hired'&&x.stage!=='reserve'&&x.stage!=='rejected')h+='<div class="jnote" style="margin-bottom:.6rem">'+ic('info',12)+' تبدأ هذه الخطوات بعد اعتماد التجربة العملية.'+(ceSelSkipCan(x)?' <a href="#" onclick="ceSelSkipTo(\''+x.id+'\',\'onb\');return false" style="color:var(--red);font-weight:700">الانتقال لهذه المرحلة مباشرة</a>':'')+'</div>';
   h+='<div class="cesel-steps">';
   CESEL_ONB.forEach(function(s,i){var st=o[s[0]]||{},ss=CESEL_ONB_ST[st.st||'']||CESEL_ONB_ST[''];
     h+='<div class="cesel-step'+(st.st==='doing'?' cur':'')+'" style="--c:'+ss[1]+'"><div class="cesel-n">'+(st.st==='done'?ic('check',12):ceN(i+1))+'</div><div class="cesel-b"><b>'+esc(s[1])+'</b><small>المسؤول: '+esc(st.who||s[2])+(st.date?' • '+esc(tdDayLabel(st.date)):'')+(s[0]==='hire'&&x.probEnd?' • نهاية فترة التجربة '+esc(tdDayLabel(x.probEnd)):'')+'</small>'+(st.note?'<div class="cesel-r">'+esc(st.note)+'</div>':'')+(st.by?'<div class="cesel-r" style="color:var(--gray)">'+esc(st.by)+' • '+esc(xDateLbl(new Date(st.at).toISOString()))+'</div>':'')+'</div><span class="badge" style="background:'+ss[1]+'1f;color:'+ss[1]+'">'+ss[0]+'</span>'+(can?'<button type="button" class="btn btn-g btn-sm" onclick="ceOnbForm(\''+x.id+'\',\''+s[0]+'\')">'+ic('edit',11)+'</button>':'')+'</div>';});
@@ -27011,7 +27136,7 @@ function ceCandBranchHTML(x,can){
   var F=CESEL_FORMS.branch,evs=(x.branchEvals||[]).slice().sort(function(a,b){return (a.edate||'')<(b.edate||'')?1:-1;}),h='';
   h+=ceSelStageHead('branch');
   var reachable=['branch','hired','onb'].indexOf(x.stage)>-1||evs.length;
-  if(!reachable)return h+'<div class="cesel-empty">'+ic('lock',26)+'<b>هذه المرحلة لم تبدأ بعد</b><small>تبدأ بعد اعتماد التجربة العملية واستكمال خطوات الالتحاق</small></div>';
+  if(!reachable)return h+'<div class="cesel-empty">'+ic('lock',26)+'<b>هذه المرحلة لم تبدأ بعد</b><small>تبدأ بعد اعتماد التجربة العملية واستكمال خطوات الالتحاق</small>'+ceSelSkipBtn(x,'branch')+'</div>';
   var pd=ceSelPeriodicDue(x);
   h+='<div class="cesel-bar"><span class="jnote" style="margin:0">'+(pd?ic('refresh',12)+' التقييم الدوري التالي: <b>'+esc(tdDayLabel(pd))+'</b>':ic('info',12)+' كل تقييم مستقل، والدوري كل '+ceN(ceSelSet().periodicMonths)+' أشهر لا ينفّذ إجراءً تلقائياً')+'</span>'+(can&&(x.stage==='branch'||x.stage==='hired'||x.stage==='onb')?'<span style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn btn-r btn-sm" onclick="ceSelForm(\''+x.id+'\',\'branch\',\'new\')">'+ic('plus',12)+' تقييم جديد</button>'+(FA.enabled?'<button class="btn btn-o btn-sm" onclick="ceSelLinkForm(\''+x.id+'\',\'branch\')">'+ic('whistle',12)+' رابط لمدير الفرع</button>':'')+'</span>':'')+'</div>';
   h+=ceSelLinksHTML(x,'branch');
@@ -27108,7 +27233,7 @@ function ceSelForm(id,k,evalId){
   var f;if(k==='branch'){f=evalId&&evalId!=='new'?ceSelFormOf(x,'branch',evalId):null;}else f=x.forms&&x.forms[k];
   if(f&&f.locked&&ceRole()!=='admin'){alert('النموذج معتمد ومقفل — التعديل لمدير النظام فقط');return;}
   f=f||{sc:{},notes:{},draft:true};
-  var items=ceSelItems(k),mx=F.max;
+  var groups=ceSelGroupsOf(k,f),items=ceSelItems(k,f),mx=F.max;CESEL.items=items;
   var h='<div class="ce2-note" style="margin-bottom:.8rem">'+ic('info',13)+'<div><b>'+esc(x.name)+'</b> — '+esc(x.branch||'')+(x.phone?' • <span style="direction:ltr">'+esc(phoneDisp(x.phone))+'</span>':'')+(x.src?' • مصدر الترشيح: '+esc(x.src):'')+(x.home?' • السكن: '+esc(x.home):'')+'<br><small>'+esc(F.who)+'. حد النجاح '+ceN(F.pass)+'٪'+(F.minAxis?' ولا يقل محور عن '+ceN(F.minAxis)+' — '+ceSelMinLbl():'')+(F.mid?' • '+ceN(F.mid)+'٪ إلى أقل من '+ceN(F.pass)+'٪ يحتاج تطوير وإعادة تقييم':'')+'. يمكن الحفظ كمسودة والرجوع إليها.</small></div></div>';
   if(f.locked)h+='<div class="ce2-note warn" style="margin-bottom:.8rem">'+ic('shield',13)+'<div>نموذج معتمد ومقفل — أي تعديل يُسجَّل في سجل التغيير باسمك.</div></div>';
   var ex=[];
@@ -27118,8 +27243,8 @@ function ceSelForm(id,k,evalId){
     else ex.push('<div class="fg"><label>'+e[1]+'</label><input type="'+e[2]+'" id="cesf-'+e[0]+'" value="'+esc(v||'')+'"'+(e[2]!=='text'?' style="direction:ltr"':'')+'></div>');});
   h+='<div class="cesel-ex">'+ex.join('')+'</div>';
   var gi=0;
-  F.groups.forEach(function(gp){
-    h+='<div class="cesel-g">'+esc(gp[0])+'</div>';
+  groups.forEach(function(gp){
+    if(groups.length>1||gp[0])h+='<div class="cesel-g">'+esc(gp[0])+'</div>';
     gp[1].forEach(function(t){var i=gi++;var v=+((f.sc||{})[i]||0);
       var qs=k==='interview'?(ceSelIQ()[i]||[]):[];
       h+='<div class="cesel-it"><div class="cesel-q"><span class="cesel-num">'+ceN(i+1)+'</span><span>'+esc(t)+(qs.length?'<ul class="cesel-iq">'+qs.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul>':'')+'</span></div><div class="cesel-sc">';
@@ -27140,11 +27265,11 @@ function ceSelForm(id,k,evalId){
 }
 function ceSelDecWhy(){var d=xOptVal('cesf-dec'),w=g('cesf-why-fg');if(w)w.style.display=(d&&d!=='pass')?'':'none';}
 function ceSelPick(b){var w=b.parentNode;w.querySelectorAll('.cesel-o').forEach(function(x){x.classList.remove('on');});b.classList.add('on');ceSelTot(CESEL.form);}
-function ceSelRead(k){var items=ceSelItems(k),sc={},notes={};items.forEach(function(_,i){var on=document.querySelector('.cesel-o.on[data-i="'+i+'"]');var inp=g('cesf-s'+i);var v=on?+on.dataset.v:(inp?+inp.value:0);if(v>0)sc[i]=v;var n=g('cesf-n'+i);if(n&&n.value)notes[i]=n.value;});return {sc:sc,notes:notes};}
+function ceSelRead(k){var items=(CESEL.items&&CESEL.items.length)?CESEL.items:ceSelItems(k),sc={},notes={};items.forEach(function(_,i){var on=document.querySelector('.cesel-o.on[data-i="'+i+'"]');var inp=g('cesf-s'+i);var v=on?+on.dataset.v:(inp?+inp.value:0);if(v>0)sc[i]=v;var n=g('cesf-n'+i);if(n&&n.value)notes[i]=n.value;});return {sc:sc,notes:notes,items:items};}
 function ceSelTot(k){
   var F=CESEL_FORMS[k],el=g('cesf-tot');if(!el)return;
   var r=ceSelRead(k),sc=ceSelScore(k,r);
-  if(!sc){el.innerHTML='<span style="color:var(--gray)">المجموع: — / '+ceN(ceSelItems(k).length*F.max)+'</span>';var a0=g('cesf-auto');if(a0)a0.innerHTML='';return;}
+  if(!sc){el.innerHTML='<span style="color:var(--gray)">المجموع: — / '+ceN(r.items.length*F.max)+'</span>';var a0=g('cesf-auto');if(a0)a0.innerHTML='';return;}
   var gr=ceGrade(sc.pct);
   el.innerHTML='<span>المجموع <b>'+ceN(sc.sum)+'</b> / '+ceN(sc.max)+'</span>'+(sc.done?'<span class="cesel-pct" style="color:'+gr.c+'">'+ceN(sc.pct)+'٪</span>':'<span style="color:var(--amber)">بقي '+ceN(sc.total-sc.n)+' بنداً — لا نتيجة نهائية قبل اكتمال البنود</span>')+(sc.lowItem&&F.minAxis?'<span style="color:'+(sc.low?'var(--red)':'var(--amber)')+'">عنصر أقل من '+ceN(F.minAxis)+(sc.low?'':' (شرط المحور غير مفعّل)')+'</span>':'');
   var a=g('cesf-auto');if(a){var d=sc.done?ceSelDecLbl(k,ceSelAuto(k,sc)):null;a.innerHTML=d?ic('info',12)+' نتيجة الدرجات: <b style="color:'+d[2]+'">'+esc(d[1])+'</b> — القرار الإداري مستقل ويُختار أدناه.':'';hydrateIcons(a);}
@@ -27156,7 +27281,7 @@ function ceSelSave(id,k,evalId,draft){
   var prev;if(k==='branch'){prev=evalId&&evalId!=='new'?ceSelFormOf(x,'branch',evalId):null;}else prev=x.forms&&x.forms[k];
   var f=prev||{id:uid(),sc:{},notes:{},appr:{},history:[]};
   if(prev&&prev.locked){if(!f.history)f.history=[];var ps=ceSelScore(k,prev);f.history.push({at:Date.now(),by:CU.name,t:'تعديل بعد الاعتماد — كان '+(ps?ceN(ps.pct)+'٪':'—')+' / '+ceSelDecLbl(k,prev.dec)[1]});}
-  f.sc=r.sc;f.notes=r.notes;f.dec=dec;f.decWhy=why;f.txt=gv('cesf-notes');f.draft=!!draft;f.by=CU.name;f.at=Date.now();
+  f.sc=r.sc;f.notes=r.notes;f.items=r.items;f.dec=dec;f.decWhy=why;f.txt=gv('cesf-notes');f.draft=!!draft;f.by=CU.name;f.at=Date.now();
   if(g('cesf-br'))f.br=gv('cesf-br');
   (F.extra||[]).forEach(function(e){f[e[0]]=e[2]==='opts'?xOptVal('cesf-'+e[0]):gv('cesf-'+e[0]);});
   if(k==='branch'){f.str=gv('cesf-str');f.dev=gv('cesf-dev');f.plan=gv('cesf-plan');if(!x.branchEvals)x.branchEvals=[];if(!prev)x.branchEvals.push(f);if(f.start&&!x.probStart)x.probStart=f.start;}
@@ -27178,11 +27303,11 @@ function ceCandPrint(id,onlyK,evalId){
   }
   var forms=[];['screen','interview','trial'].forEach(function(k){if(onlyK&&onlyK!==k)return;var f=x.forms&&x.forms[k];if(f)forms.push([k,f]);});
   (x.branchEvals||[]).forEach(function(f){if(onlyK&&onlyK!=='branch')return;if(evalId&&f.id!==evalId)return;forms.push(['branch',f]);});
-  forms.forEach(function(pair){var k=pair[0],f=pair[1],F=CESEL_FORMS[k],sc=ceSelScore(k,f),d=ceSelDecLbl(k,f.dec),items=ceSelItems(k);
+  forms.forEach(function(pair){var k=pair[0],f=pair[1],F=CESEL_FORMS[k],sc=ceSelScore(k,f),d=ceSelDecLbl(k,f.dec),items=ceSelItems(k,f),nG=ceSelGroupsOf(k,f).length;
     var meta=[];(F.extra||[]).forEach(function(e){var v=f[e[0]];if(!v)return;if(e[2]==='opts')v=(e[3].find(function(o){return o[0]===v;})||[])[1]||v;meta.push(e[1]+': '+v);});if(f.br)meta.push('الفرع: '+f.br);meta.push('المقيّم: '+(f.by||''));
     h+='<h3>'+esc(F.t)+(f.draft?' (مسودة)':'')+'</h3><div class="cep-m">'+meta.map(esc).join(' • ')+'</div>';
     h+='<table><thead><tr><th>م</th><th>عنصر التقييم</th><th>الدرجة</th><th>ملاحظات</th></tr></thead><tbody>';
-    var lastG='';items.forEach(function(it,i){if(it[0]!==lastG&&F.groups.length>1){lastG=it[0];h+='<tr class="g"><td colspan="4">'+esc(it[0])+'</td></tr>';}h+='<tr><td>'+ceN(i+1)+'</td><td>'+esc(it[1])+'</td><td>'+ceN((f.sc||{})[i]||'')+'</td><td>'+esc((f.notes||{})[i]||'')+'</td></tr>';});
+    var lastG='';items.forEach(function(it,i){if(it[0]!==lastG&&nG>1){lastG=it[0];h+='<tr class="g"><td colspan="4">'+esc(it[0])+'</td></tr>';}h+='<tr><td>'+ceN(i+1)+'</td><td>'+esc(it[1])+'</td><td>'+ceN((f.sc||{})[i]||'')+'</td><td>'+esc((f.notes||{})[i]||'')+'</td></tr>';});
     h+='</tbody></table><div class="cep-t">المجموع: '+ceN(sc?sc.sum:'')+' / '+ceN(items.length*F.max)+' — النسبة: <b>'+(sc&&sc.done?ceN(sc.pct)+'٪':'—')+'</b> — القرار: <b>'+esc(d[1])+'</b>'+(f.decWhy?' — '+esc(f.decWhy):'')+'</div>';
     if(f.str||f.dev||f.plan)h+='<p>'+(f.str?'<b>نقاط القوة:</b> '+esc(f.str)+'<br>':'')+(f.dev?'<b>نقاط تحتاج إلى تطوير:</b> '+esc(f.dev)+'<br>':'')+(f.plan?'<b>خطة التطوير:</b> '+esc(f.plan):'')+'</p>';
     if(f.txt)h+='<p><b>ملاحظات:</b> '+esc(f.txt)+'</p>';
@@ -27223,15 +27348,63 @@ function ceSetSel(){
   h+=tdSubHead('الضوابط');
   h+='<div class="fg"><label>شرط «لا يقل محور عن 3» في التجربة العملية</label><div class="xopts" id="cess-min">'+[['item','كل عنصر من الـ13 ≥ 3'],['group','متوسط كل محور رئيسي ≥ 3'],['off','غير مفعّل حتى تحسمه الإدارة']].map(function(o){return '<button type="button" class="xopt'+(s.trialMin===o[0]?' on':'')+'" data-v="'+o[0]+'" onclick="xOptPick(this)">'+o[1]+'</button>';}).join('')+'</div></div>';
   h+='<div class="frow">'+xInp('cess-per','التقييم الدوري كل (أشهر)',s.periodicMonths,'','number')+xInp('cess-prob','فترة التجربة (أشهر)',s.probMonths,'','number')+xInp('cess-link','صلاحية رابط التقييم (أيام)',s.linkDays,'','number')+'</div>';
-  h+=tdSubHead('أسئلة المقابلة الشخصية','<small style="color:var(--gray)">سؤال في كل سطر — تظهر للجنة تحت كل محور</small>');
-  var iq=ceSelIQ(),axes=CESEL_FORMS.interview.groups[0][1];
-  axes.forEach(function(t,i){h+='<div class="fg"><label>'+ceN(i+1)+'. '+esc(t)+'</label><textarea id="cess-iq-'+i+'" rows="2">'+esc((iq[i]||[]).join('\n'))+'</textarea></div>';});
-  h+='<button class="btn btn-r" onclick="ceSetSelSave()">'+ic('check',13)+' حفظ</button> <button class="btn btn-g" onclick="var s=ceSelSet();delete s.iq;sv();rCESettings()">استعادة الأسئلة الافتراضية</button><div class="msg ok" id="cess-ok">تم الحفظ</div></div>';
+  /* ===== تنظيم نماذج التقييم: المحاور والبنود بصياغتك ===== */
+  h+=tdSubHead('تنظيم نماذج التقييم','<small style="color:var(--gray)">عدّل صياغة البنود أو أضف محاور وبنوداً — كل بند يُقيَّم من 1 إلى 5. النماذج المحفوظة سابقاً تبقى على بنودها كما قُيّمت.</small>');
+  h+='<div class="cesf-eds">';
+  ['screen','interview','trial','branch'].forEach(function(k){
+    var F=CESEL_FORMS[k],gs=ceSelGroups(k),custom=!!(s.forms&&s.forms[k]),n=ceSelItems(k).length;
+    h+='<div class="cesf-ed" data-k="'+k+'" style="--c:'+CESEL_ST[k][1]+'"><div class="cesf-ed-hd"><div class="cesf-ed-ic">'+ic('star',15)+'</div><div class="cesf-ed-t"><b>'+esc(F.t)+'</b><small>'+ceN(n)+' بنداً في '+ceN(gs.length)+' '+(gs.length===1?'محور':'محاور')+' • حد النجاح '+ceN(F.pass)+'٪'+(custom?' • <span style="color:#d97706">مخصّص</span>':' • الافتراضي')+'</small></div>'
+      +'<div class="cesf-ed-acts"><button type="button" class="btn btn-g btn-sm" onclick="ceSetFormToggle(\''+k+'\')">'+ic('edit',12)+' <span>تعديل البنود</span></button>'+(custom?'<button type="button" class="btn btn-g btn-sm" onclick="ceSetFormReset(\''+k+'\')">'+ic('refresh',12)+' الافتراضي</button>':'')+'</div></div>';
+    h+='<div class="cesf-ed-b" id="cesfb-'+k+'" style="display:none"><div class="cesf-grps" id="cesfg-'+k+'">'+gs.map(function(gp){return ceSetGrpHTML(gp[0],gp[1]);}).join('')+'</div>'
+      +'<button type="button" class="add-row" onclick="ceSetFormAddGrp(\''+k+'\')">+ إضافة محور</button>';
+    if(k==='interview'){
+      var iq=ceSelIQ(),its=ceSelItems('interview');
+      h+='<div class="cesf-iq"><div class="cesf-iq-t">'+ic('info',12)+' أسئلة المقابلة لكل بند — سؤال في كل سطر، تظهر للجنة تحت البند أثناء التقييم. (بعد إضافة بنود جديدة احفظ أولاً لتظهر خاناتها)</div>';
+      its.forEach(function(it,i){h+='<div class="fg"><label>'+ceN(i+1)+'. '+esc(it[1])+'</label><textarea id="cess-iq-'+i+'" rows="2">'+esc((iq[i]||[]).join('\n'))+'</textarea></div>';});
+      h+='</div>';
+    }
+    h+='</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="jnote" style="margin:.6rem 0 .8rem">'+ic('shield',12)+' النتيجة تُحسب كنسبة من مجموع البنود الحالية، وشرط «لا يقل بند عن 3» في التجربة العملية يسري على بنودك الجديدة أيضاً. أي نموذج عُبّئ قبل التعديل يُعرض ويُحسب على بنوده وقت التعبئة.</div>';
+  h+='<button class="btn btn-r" onclick="ceSetSelSave()">'+ic('check',13)+' حفظ</button><div class="msg ok" id="cess-ok">تم الحفظ</div><div class="msg err" id="cess-err">كل محور يحتاج اسماً وبنداً واحداً على الأقل</div></div>';
   return h;
 }
+function ceSetGrpHTML(title,items){
+  return '<div class="cesf-grp"><div class="cesf-grp-h"><span class="cesf-grp-ic">'+ic('list',13)+'</span><input type="text" class="cesf-gt" value="'+esc(title||'')+'" placeholder="اسم المحور (مثال: التعامل مع اللاعبين)"><button type="button" class="del-btn" title="حذف المحور" onclick="var w=this.closest(\'.cesf-grp\');if(w)w.remove()">'+ic('x',13)+'</button></div><textarea class="cesf-gi" rows="'+Math.max(2,Math.min(8,(items||[]).length+1))+'" placeholder="بند في كل سطر — صِغه بطريقتك">'+esc((items||[]).join('\n'))+'</textarea></div>';
+}
+function ceSetFormToggle(k){var b=g('cesfb-'+k);if(!b)return;var on=b.style.display==='none';b.style.display=on?'block':'none';var ed=b.closest('.cesf-ed');if(ed)ed.classList.toggle('open',on);}
+function ceSetFormAddGrp(k){var w=g('cesfg-'+k);if(!w)return;var d=document.createElement('div');d.innerHTML=ceSetGrpHTML('',[]);var el=d.firstChild;w.appendChild(el);hydrateIcons(el);var t=el.querySelector('.cesf-gt');if(t)t.focus();}
+function ceSetFormReset(k){var s=ceSelSet();if(s.forms){delete s.forms[k];if(!Object.keys(s.forms).length)delete s.forms;}logA('استعادة البنود الافتراضية لنموذج '+CESEL_FORMS[k].short,'refresh','#0e7490');sv();rCESettings();}
+/* يقرأ محاور نموذج من المحرر: null = لم يُفتح/لا تغيير، [] = خطأ (محور بلا اسم أو بلا بنود) */
+function ceSetFormRead(k){
+  var w=g('cesfg-'+k);if(!w)return null;
+  var out=[],bad=false;
+  w.querySelectorAll('.cesf-grp').forEach(function(el){
+    var t=(el.querySelector('.cesf-gt')||{}).value||'',lines=((el.querySelector('.cesf-gi')||{}).value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    t=t.trim();
+    if(!t&&!lines.length)return;            /* محور فارغ تماماً يُهمل */
+    if(!t||!lines.length){bad=true;return;}
+    out.push([t,lines]);
+  });
+  if(bad)return [];
+  return out;
+}
 function ceSetSelSave(){var s=ceSelSet();s.td=gv('cess-td');s.trialMin=xOptVal('cess-min')||'item';s.periodicMonths=+gv('cess-per')||3;s.probMonths=+gv('cess-prob')||1;s.linkDays=+gv('cess-link')||7;
-  var axes=CESEL_FORMS.interview.groups[0][1],iq=[];axes.forEach(function(_,i){var e=g('cess-iq-'+i);iq.push(e?e.value.split('\n').map(function(q){return q.trim();}).filter(Boolean):[]);});s.iq=iq;
-  logA('تعديل إعدادات اختيار المدربين','gear','#0e7490');sv();fl('cess-ok');}
+  /* المحاور والبنود المخصّصة */
+  var err=false;
+  ['screen','interview','trial','branch'].forEach(function(k){
+    var gs=ceSetFormRead(k);if(gs===null)return;
+    if(!gs.length){err=true;return;}
+    var same=JSON.stringify(gs)===JSON.stringify(CESEL_FORMS[k].groups);
+    if(same){if(s.forms){delete s.forms[k];if(!Object.keys(s.forms).length)delete s.forms;}}
+    else{if(!s.forms)s.forms={};s.forms[k]=gs;}
+  });
+  if(err){fl('cess-err');return;}
+  var its=ceSelItems('interview'),iq=[];its.forEach(function(_,i){var e=g('cess-iq-'+i);iq.push(e?e.value.split('\n').map(function(q){return q.trim();}).filter(Boolean):[]);});
+  if(iq.some(function(a){return a.length;}))s.iq=iq;else delete s.iq;
+  logA('تعديل إعدادات اختيار المدربين'+(s.forms?' — نماذج مخصّصة: '+Object.keys(s.forms).map(function(k){return CESEL_FORMS[k].short;}).join('، '):''),'gear','#0e7490');sv();fl('cess-ok');
+  setTimeout(function(){try{rCESettings();}catch(e){}},600);}
 /* ==========================================================================
    رابط تقييم خاص لمدير الفرع (واتساب) — يفتح النموذج بلا دخول، يقيّم، ويخرج
    ========================================================================== */
@@ -27249,7 +27422,7 @@ function ceSelLinkForm(cid,kind,evalId){
 }
 function ceSelLinkCreate(cid,kind,evalId){
   var x=ceCand(cid);if(!x)return;var ph=phoneVal('clk-ph');if(!phoneOK(ph)){fl('clk-err');return;}
-  var meta={branch:gv('clk-br'),cat:gv('clk-cat'),etype:gv('clk-et'),phone:ph,to:(function(){var u=(DB.users||[]).find(function(q){return q.id===gv('clk-u');});return u?u.name:'';})()};
+  var meta={branch:gv('clk-br'),cat:gv('clk-cat'),etype:gv('clk-et'),phone:ph,to:(function(){var u=(DB.users||[]).find(function(q){return q.id===gv('clk-u');});return u?u.name:'';})(),groups:ceSelGroups(kind)};
   var out=g('clk-out');if(out)out.innerHTML='<div class="jnote">'+ic('refresh',12)+' جارٍ إنشاء الرابط…</div>';
   FA._auth('fa_csel_link_create',{p_token:FA.token,p_cand:x.id,p_name:x.name,p_kind:kind,p_eval:evalId||uid(),p_meta:meta,p_days:ceSelSet().linkDays}).then(function(r){
     if(!r||!r.ok)throw new Error(r&&r.err==='unauthorized'?'الجلسة منتهية':'رفض الخادم');
@@ -27293,6 +27466,9 @@ function cselCheckLink(){
   if(FA.sb)go();else setTimeout(go,800);
   return true;
 }
+/* بنود النموذج في الصفحة العامة: نسخة أُرسلت مع الرابط (قد تكون مخصّصة) وإلا الحالية */
+function cselGroups(){var m=CSELP.info&&CSELP.info.meta;return (m&&Array.isArray(m.groups)&&m.groups.length)?m.groups:ceSelGroups(CSELP.kind);}
+function cselItems(){var out=[];cselGroups().forEach(function(gp){gp[1].forEach(function(t){out.push([gp[0],t]);});});return out;}
 function cselBox(){var b=g('CSELPUB');if(!b){b=document.createElement('div');b.id='CSELPUB';document.body.appendChild(b);}return b;}
 function cselRender(st,r){
   var b=cselBox(),h='<div class="cselp"><div class="cselp-h"><div class="lg"></div><div><b>أكاديمية فارس</b><small>مدربين فارس — اختيار المدربين</small></div></div>';
@@ -27303,8 +27479,8 @@ function cselRender(st,r){
     h+='<div class="jnote" style="margin-bottom:.8rem">'+ic('info',12)+' '+esc(F.who)+'. قيّم كل عنصر من 1 إلى 5 (5 ممتاز • 4 جيد جداً • 3 جيد • 2 مقبول • 1 ضعيف)، ثم اضغط إرسال. الرابط لمرة واحدة.</div>';
     h+='<div class="frow">'+xInp('cselp-by','اسم المقيّم','','اسمك','text',true)+xInp('cselp-date','التاريخ',calISO(new Date()),'','date')+'</div>';
     if(CSELP.kind==='trial')h+='<div class="frow">'+xInp('cselp-cat','الفئة العمرية',meta.cat||'')+xInp('cselp-dur','مدة الحصة','','مثال: 90 دقيقة')+'</div>';
-    var gi=0;F.groups.forEach(function(gp){h+='<div class="cesel-g">'+esc(gp[0])+'</div>';gp[1].forEach(function(t){var i=gi++;h+='<div class="cesel-it"><div class="cesel-q"><span class="cesel-num">'+ceN(i+1)+'</span><span>'+esc(t)+'</span></div><div class="cesel-sc"><div class="cesel-opts">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="cesel-o" data-i="'+i+'" data-v="'+n+'" onclick="cselPick(this)">'+n+'</button>';}).join('')+'</div><input type="text" id="cselp-n'+i+'" placeholder="ملاحظة" class="cesel-note"></div></div>';});});
-    h+='<div class="cesel-tot" id="cselp-tot"><span style="color:var(--gray)">المجموع: — / '+ceN(ceSelItems(CSELP.kind).length*F.max)+'</span></div>';
+    var gi=0,cgs=cselGroups();cgs.forEach(function(gp){if(cgs.length>1||gp[0])h+='<div class="cesel-g">'+esc(gp[0])+'</div>';gp[1].forEach(function(t){var i=gi++;h+='<div class="cesel-it"><div class="cesel-q"><span class="cesel-num">'+ceN(i+1)+'</span><span>'+esc(t)+'</span></div><div class="cesel-sc"><div class="cesel-opts">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="cesel-o" data-i="'+i+'" data-v="'+n+'" onclick="cselPick(this)">'+n+'</button>';}).join('')+'</div><input type="text" id="cselp-n'+i+'" placeholder="ملاحظة" class="cesel-note"></div></div>';});});
+    h+='<div class="cesel-tot" id="cselp-tot"><span style="color:var(--gray)">المجموع: — / '+ceN(cselItems().length*F.max)+'</span></div>';
     if(CSELP.kind==='branch')h+='<div class="frow">'+xTxt('cselp-str','نقاط القوة','',2)+xTxt('cselp-dev','نقاط تحتاج إلى تطوير','',2)+'</div>'+xTxt('cselp-plan','خطة التطوير المقترحة (إن وجدت)','',2);
     h+=xTxt('cselp-notes','ملاحظات المقيّم','',2);
     h+='<div class="fg"><label>رأيك في النتيجة</label><div class="xopts" id="cselp-dec">'+F.dec.map(function(d){return '<button type="button" class="xopt" data-v="'+d[0]+'" style="--c:'+d[2]+'" onclick="xOptPick(this)">'+d[1]+'</button>';}).join('')+'</div><small style="color:var(--gray)">القرار النهائي والاعتماد للمدير الفني.</small></div>';
@@ -27320,16 +27496,16 @@ function cselRender(st,r){
   b.innerHTML=h;b.style.display='block';hydrateIcons(b);
 }
 function cselPick(btn){var w=btn.parentNode;w.querySelectorAll('.cesel-o').forEach(function(x){x.classList.remove('on');});btn.classList.add('on');
-  var F=CESEL_FORMS[CSELP.kind],items=ceSelItems(CSELP.kind),sc={};items.forEach(function(_,i){var on=document.querySelector('#CSELPUB .cesel-o.on[data-i="'+i+'"]');if(on)sc[i]=+on.dataset.v;});
-  var s=ceSelScore(CSELP.kind,{sc:sc}),el=g('cselp-tot');if(!el)return;
+  var F=CESEL_FORMS[CSELP.kind],items=cselItems(),sc={};items.forEach(function(_,i){var on=document.querySelector('#CSELPUB .cesel-o.on[data-i="'+i+'"]');if(on)sc[i]=+on.dataset.v;});
+  var s=ceSelScore(CSELP.kind,{sc:sc,items:items}),el=g('cselp-tot');if(!el)return;
   el.innerHTML=s?'<span>المجموع <b>'+ceN(s.sum)+'</b> / '+ceN(s.max)+'</span>'+(s.done?'<span class="cesel-pct" style="color:'+ceGrade(s.pct).c+'">'+ceN(s.pct)+'٪</span>':'<span style="color:var(--amber)">بقي '+ceN(s.total-s.n)+' عنصراً</span>'):'';
 }
 function cselSubmit(){
-  if(CSELP.sent)return;var F=CESEL_FORMS[CSELP.kind],items=ceSelItems(CSELP.kind),sc={},notes={};
+  if(CSELP.sent)return;var F=CESEL_FORMS[CSELP.kind],items=cselItems(),sc={},notes={};
   items.forEach(function(_,i){var on=document.querySelector('#CSELPUB .cesel-o.on[data-i="'+i+'"]');if(on)sc[i]=+on.dataset.v;var n=g('cselp-n'+i);if(n&&n.value)notes[i]=n.value;});
-  var by=gv('cselp-by'),s=ceSelScore(CSELP.kind,{sc:sc});
+  var by=gv('cselp-by'),s=ceSelScore(CSELP.kind,{sc:sc,items:items});
   if(!by||!s||!s.done){fl('cselp-err');return;}
-  var meta=CSELP.info.meta||{},f={sc:sc,notes:notes,by:by,txt:gv('cselp-notes'),dec:xOptVal('cselp-dec')||'',br:meta.branch||''};
+  var meta=CSELP.info.meta||{},f={sc:sc,notes:notes,items:items,by:by,txt:gv('cselp-notes'),dec:xOptVal('cselp-dec')||'',br:meta.branch||''};
   if(CSELP.kind==='trial'){f.tdate=gv('cselp-date');f.cat=gv('cselp-cat');f.dur=gv('cselp-dur');f.evalBy=by;}
   else{f.edate=gv('cselp-date');f.cat=meta.cat||'';f.etype=meta.etype||'week';f.evalBy=by;f.str=gv('cselp-str');f.dev=gv('cselp-dev');f.plan=gv('cselp-plan');}
   CSELP.sent=true;var e=g('cselp-err');if(e){e.textContent='جارٍ الإرسال…';fl('cselp-err');}
@@ -28592,7 +28768,7 @@ function cePubVerify(){
     FA.token=res.token||null;
     CU={id:res.id,name:res.name||'',username:res.username||nid,role:'player',pid:res.pid,team:res.team||'',nid:nid};
     try{sessSave();}catch(e){}
-    FA.loadState().then(function(st){if(st&&st.tournaments)DB=migrate(st)||DB;cePubAfterLogin();})
+    FA.loadStateFast(res.id).then(function(st){if(st&&st.tournaments)DB=migrate(st)||DB;cePubAfterLogin();})
       .catch(function(e){if(btn){btn.disabled=false;btn.style.opacity='';}err.textContent='تعذّر تحميل بياناتك — حاول مجدداً';fl('cpb-err');});
   }).catch(function(e){
     if(btn){btn.disabled=false;btn.style.opacity='';}
@@ -32444,7 +32620,7 @@ function faBoot(){
     /* استرجع رمز الجلسة أولاً — بدونه يفشل جلب البيانات فتضيع الجلسة */
     var _sv=sessRead();
     if(_sv&&_sv.token)FA.token=_sv.token;
-    FA.loadState().then(function(state){
+    ((_sv&&_sv.token&&_sv.uid)?FA.loadStateFast(_sv.uid):FA.loadState()).then(function(state){
       if(state&&state.tournaments){DB=migrate(state)||DB;try{obRestore(state,_sv&&_sv.uid);}catch(e){}}
       else if(FA.loadOK&&FA.token&&state==null){
         /* loadState تحقّقت أن لا رقم نسخة في الخادم أيضاً: قاعدة فارغة فعلاً */
@@ -33729,7 +33905,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.11.08-r36</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.11.15-r38</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
