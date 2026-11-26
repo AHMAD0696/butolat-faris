@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.11.15-r38">
+<meta name="build" content="2026.11.26-r39">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -1112,6 +1112,22 @@ html[data-theme="dark"] .wtab.on{background:var(--red);border-color:var(--red);c
 .cesf-gi{width:100%;font-size:12.5px;line-height:1.8;padding:8px 10px;border:1.5px solid var(--brd);border-radius:9px;background:var(--sur);color:var(--txt);font-family:inherit;resize:vertical}
 .cesf-iq{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--brd)}
 .cesf-iq-t{font-size:11.5px;color:var(--gray);margin-bottom:.6rem;display:flex;gap:.3rem;align-items:flex-start;line-height:1.7}
+.aptd-card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);box-shadow:var(--sh);padding:1.2rem 1.3rem}
+.aptd-hd{display:flex;gap:.7rem;align-items:center;margin-bottom:.9rem}.aptd-hd b{display:block;font-size:14px}.aptd-hd small{display:block;color:var(--gray);font-size:11px;margin-top:2px}
+.aptd-ic{width:40px;height:40px;border-radius:12px;background:rgba(21,101,192,.12);color:#1565c0;display:flex;align-items:center;justify-content:center;flex:none}
+.aptd-info{display:flex;gap:.8rem;flex-wrap:wrap;font-size:11.5px;color:var(--gray);background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:.5rem .7rem}
+.aptd-info span{display:inline-flex;align-items:center;gap:.25rem}.aptd-info .ok{color:#16a34a}.aptd-info .nw{color:#1565c0;font-weight:700}
+.aptd-tg{display:inline-flex;align-items:center;gap:.4rem;font-size:12px;font-weight:600;color:var(--txt);background:var(--sur);border:1.5px solid var(--brd);border-radius:var(--r2);padding:0 .7rem;height:40px;cursor:pointer;white-space:nowrap}
+.aptd-tg input{accent-color:var(--red)}
+.aptd-bar{display:flex;gap:.4rem;margin-bottom:.5rem}
+.aptd-list{display:flex;flex-direction:column;gap:.35rem;max-height:460px;overflow:auto;padding:2px}
+.aptd-row{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border:1px solid var(--brd);border-radius:12px;background:var(--bg);cursor:pointer;transition:border-color .12s,background .12s}
+.aptd-row:hover{border-color:rgba(24,25,70,.3)}.aptd-row.on{border-color:var(--red);background:rgba(221,29,69,.06)}
+.aptd-row.in{opacity:.6;cursor:default}
+.aptd-cb{width:18px;height:18px;accent-color:var(--red);flex:none}
+.aptd-cb.done{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(22,163,74,.15);color:#16a34a}
+.aptd-i{flex:1;min-width:0}.aptd-i b{display:flex;align-items:center;gap:.35rem;font-size:13px;flex-wrap:wrap}.aptd-i small{display:block;color:var(--gray);font-size:10.5px;margin-top:2px}
+.aptd-foot{display:flex;gap:.5rem;margin-top:.8rem}
 .rform{background:var(--sur);border-radius:var(--r);border:1px solid var(--brd);box-shadow:var(--sh);padding:1.6rem;max-width:640px}
 .addcat-outer{background:none;border:none;box-shadow:none;padding:0;max-width:none}
 .addcat-row{display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap;flex-direction:row-reverse}
@@ -4689,7 +4705,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.11.15-r38</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.11.26-r39</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -5046,10 +5062,12 @@ body.wb-on #WB{display:block}
     <div id="rf-add-player" class="rform addcat-outer" style="display:none">
       <div class="pm-switch">
         <button class="pm-opt on" id="pm-add" onclick="pMode('add')"><span data-ic="user-plus"></span> إضافة لاعب جديد</button>
+        <button class="pm-opt" id="pm-td" onclick="pMode('td')" style="display:none"><span data-ic="shield"></span> من الإدارة الفنية</button>
         <button class="pm-opt" id="pm-edit" onclick="pMode('edit')"><span data-ic="users"></span> تعديل اللاعبين <b id="pm-count">0</b></button>
       </div>
       <div class="addcat-row">
         <div class="addcat-list" id="ap-list"></div>
+        <div class="addcat-list aptd" id="ap-td" style="display:none"></div>
         <div class="addcat-form">
       <h3><span data-ic="user-plus"></span> إضافة لاعب</h3>
       <div id="ap-brsw"></div>
@@ -13632,7 +13650,7 @@ function prepAddPlayer(){
   var dd=[],dy=[];for(var d=1;d<=31;d++)dd.push(String(d));var _br=bRange();for(var y=_br.young;y>=_br.old;y--)dy.push(String(y));
   fillSel('ap-dd',dd,'اليوم');fillSel('ap-dy',dy,'السنة');
   g('ap-dm').innerHTML='<option value="">الشهر</option>'+MONTHS.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>';}).join('');
-  renderApList();pMode(PMODE);
+  renderApList();APTD.sel={};pMode(PMODE);
   setTimeout(function(){
     try{
       apReq();
@@ -13653,13 +13671,124 @@ function managePlayers(){
 }
 var PMODE='add';
 function pMode(m){
-  PMODE=(m==='edit')?'edit':'add';
-  var a=g('pm-add'),e=g('pm-edit'),lst=g('ap-list'),frm=document.querySelector('#rf-add-player .addcat-form');
+  PMODE=(m==='edit')?'edit':(m==='td'&&aptdAvail()?'td':'add');
+  var a=g('pm-add'),e=g('pm-edit'),d=g('pm-td'),lst=g('ap-list'),tdp=g('ap-td'),frm=document.querySelector('#rf-add-player .addcat-form');
   if(a)a.classList.toggle('on',PMODE==='add');
   if(e)e.classList.toggle('on',PMODE==='edit');
+  if(d){d.classList.toggle('on',PMODE==='td');d.style.display=aptdAvail()?'':'none';}
   if(lst)lst.style.display=(PMODE==='edit')?'block':'none';
+  if(tdp)tdp.style.display=(PMODE==='td')?'block':'none';
   if(frm)frm.style.display=(PMODE==='add')?'block':'none';
   if(PMODE==='edit')renderApList();
+  if(PMODE==='td')renderApTd();
+}
+/* ==========================================================================
+   إضافة لاعبين من الإدارة الفنية — الطريقة الثانية للتسجيل
+   --------------------------------------------------------------------------
+   فريق فارس = فرع في الإدارة الفنية؛ لاعبو الفرع (بسنة الميلاد المطابقة للفئة)
+   يُختارون من قائمة ويُنسخون لقائمة البطولة بكامل بياناتهم. الفرق الخارجية لا
+   تملك فرعاً فلا يظهر لها هذا الخيار.
+   ========================================================================== */
+var APTD={cat:'',q:'',onlyNew:true,sel:{}};
+function aptdTeams(){
+  if(CU&&CU.role==='admin')return (T().teams||[]).filter(function(t){return !teamIsExt(t.name)&&plBranchOf(t.name);});
+  var tn=myTeamName();var t=(T().teams||[]).find(function(x){return x.name===tn;});
+  return (t&&!teamIsExt(t.name)&&plBranchOf(t.name))?[t]:[];
+}
+function aptdAvail(){try{return !!(CU&&['admin','admin-team','coach'].indexOf(CU.role)>-1&&aptdTeams().length);}catch(e){return false;}}
+/* خيارات «الفريق — الفئة» (المدير) أو فئات فريقي (الإداري/المدرب) */
+function aptdCatOpts(){
+  var out=[];
+  if(CU.role==='admin')aptdTeams().forEach(function(tt){(tt.categories||[]).forEach(function(c){out.push([tt.name+' — '+c.name,tt.name+' — '+c.name]);});});
+  else{var t=aptdTeams()[0];coachCats(t).forEach(function(c){out.push([c,c]);});}
+  return out;
+}
+function aptdCtx(){
+  var v=APTD.cat||'';if(!v)return null;
+  var tname,catName;
+  if(CU.role==='admin'&&v.indexOf(' — ')>-1){var sp=v.split(' — ');tname=sp[0];catName=sp[1];}else{tname=myTeamName();catName=v;}
+  var t=(T().teams||[]).find(function(x){return x.name===tname;});if(!t)return null;
+  var br=plBranchOf(tname);if(!br)return null;
+  var y=(String(catName).match(/20\d\d|19\d\d/)||[''])[0];
+  return {t:t,tname:tname,catName:catName,branch:br,year:y};
+}
+/* هل هذا اللاعب موجود أصلاً في قائمة الفريق بهذه البطولة؟ */
+function aptdInRoster(td,t){
+  var nid=normNid(td.nid||''),k=plNameKey(td);
+  return (t.players||[]).find(function(p){return (nid&&normNid(p.nid||'')===nid)||(plNameKey(p)===k&&(!td.dob||!p.dob||sameDob(td.dob,p.dob)));})||null;
+}
+function aptdList(ctx){
+  var bn=normName(ctx.branch.name);
+  return (TDX().players||[]).filter(function(p){
+    if(normName(p.branch||'')!==bn)return false;
+    if((p.status||'active')==='left')return false;
+    if(ctx.year&&plYear(p)!==ctx.year)return false;
+    return true;
+  }).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar',{numeric:true});});
+}
+function aptdMiss(p){var m=[];if(!normNid(p.nid||''))m.push('الهوية');if(!(p.guardPhone||p.guard))m.push('جوال ولي الأمر');if(!p.dob)m.push('الميلاد');return m;}
+function renderApTd(){
+  var el=g('ap-td');if(!el)return;
+  var opts=aptdCatOpts();
+  if(APTD.cat&&!opts.some(function(o){return o[0]===APTD.cat;}))APTD.cat='';
+  var h='<div class="aptd-card"><div class="aptd-hd"><div class="aptd-ic">'+ic('shield',18)+'</div><div><b>إضافة لاعبين من الإدارة الفنية</b><small>اختر الفئة ثم علّم على لاعبي الفرع — تُنسخ بياناتهم كاملة لقائمة البطولة</small></div></div>';
+  h+='<div class="fg"><label>الفئة السنية *</label>'+tdSel('aptd-cat',opts,APTD.cat,opts.length?'اختر الفئة':'لا توجد فئات')+'</div>';
+  var ctx=aptdCtx();
+  if(!ctx){el.innerHTML=h+'<div class="jnote">'+ic('info',12)+' اختر الفئة لتظهر قائمة لاعبي الفرع من الإدارة الفنية.</div></div>';hydrateIcons(el);bindAptd();return;}
+  var all=aptdList(ctx),rosterOf={};all.forEach(function(p){rosterOf[p.id]=aptdInRoster(p,ctx.t);});
+  var nIn=all.filter(function(p){return rosterOf[p.id];}).length,nNew=all.length-nIn;
+  var q=apNorm(APTD.q);
+  var list=all.filter(function(p){if(APTD.onlyNew&&rosterOf[p.id])return false;if(q&&apNorm([p.name,p.nid,p.guardPhone,p.phone,tdPlCatName(p)].join(' ')).indexOf(q)<0)return false;return true;});
+  Object.keys(APTD.sel).forEach(function(id){if(!all.some(function(p){return p.id===id&&!rosterOf[id];}))delete APTD.sel[id];});
+  var nSel=Object.keys(APTD.sel).length;
+  h+='<div class="aptd-info"><span>'+ic('pin',11)+' '+esc(ctx.branch.name)+'</span><span>'+ic('users',11)+' '+ceN(all.length)+' لاعباً'+(ctx.year?' من مواليد '+ceN(ctx.year):'')+'</span><span class="ok">'+ic('check',11)+' مضاف مسبقاً: '+ceN(nIn)+'</span><span class="nw">'+ic('user-plus',11)+' جديد: '+ceN(nNew)+'</span></div>';
+  h+='<div class="sq-tools" style="margin:.5rem 0 .6rem"><div class="usearch">'+ic('search',14)+'<input type="text" id="aptd-q" placeholder="ابحث بالاسم أو الهوية…" value="'+esc(APTD.q)+'" oninput="APTD.q=this.value;renderApTd();var e=g(\'aptd-q\');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}"></div>'
+    +'<label class="aptd-tg"><input type="checkbox"'+(APTD.onlyNew?' checked':'')+' onchange="APTD.onlyNew=this.checked;renderApTd()"> غير المضافين فقط</label></div>';
+  if(!all.length)h+=emptyBox('users','لا يوجد لاعبون في هذا الفرع'+(ctx.year?' من مواليد '+ceN(ctx.year):''),'تأكد من تسجيل اللاعبين في الإدارة الفنية بتاريخ ميلاد صحيح');
+  else if(!list.length)h+=emptyBox('check',APTD.onlyNew&&!q?'كل لاعبي هذه الفئة مضافون للقائمة':'لا نتائج مطابقة');
+  else{
+    h+='<div class="aptd-bar"><button class="btn btn-g btn-sm" onclick="aptdAll(true)">'+ic('check',12)+' تحديد الكل ('+ceN(list.filter(function(p){return !rosterOf[p.id];}).length)+')</button><button class="btn btn-g btn-sm" onclick="aptdAll(false)">إلغاء التحديد</button></div>';
+    h+='<div class="aptd-list">';
+    list.forEach(function(p){
+      var inR=rosterOf[p.id],on=!!APTD.sel[p.id],miss=aptdMiss(p),grp=tdPlCatName(p);
+      h+='<label class="aptd-row'+(inR?' in':'')+(on?' on':'')+'">'+(inR?'<span class="aptd-cb done">'+ic('check',12)+'</span>':'<input type="checkbox" class="aptd-cb"'+(on?' checked':'')+' onchange="aptdTg(\''+p.id+'\',this.checked)">')
+        +sqAv(p,36)+'<div class="aptd-i"><b>'+esc(p.name)+(p.status&&p.status!=='active'&&TDPST[p.status]?' <span class="pstat '+p.status+'">'+TDPST[p.status]+'</span>':'')+'</b><small>'+esc(grp||'—')+(p.dob?' • '+esc(plDobTxt(p.dob)||p.dob):'')+(p.pos?' • '+esc(p.pos):'')+'</small></div>'
+        +(inR?'<span class="sq-pill ok">مضاف</span>':(miss.length?'<span class="sq-pill chg" title="يُكمَل لاحقاً من تعديل اللاعبين">ناقص: '+esc(miss.join('، '))+'</span>':'<span class="sq-pill ok">'+ic('check',10)+' مكتمل</span>'))+'</label>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="aptd-foot"><button class="btn btn-r" style="flex:1;min-width:200px" '+(nSel?'':'disabled ')+'onclick="aptdAdd()">'+ic('user-plus',13)+' إضافة المحددين'+(nSel?' <b>'+ceN(nSel)+'</b>':'')+' إلى «'+esc(ctx.catName)+'»</button></div>';
+  h+='<div class="msg ok" id="aptd-ok">تمت الإضافة</div><div class="msg err" id="aptd-err">اختر لاعباً واحداً على الأقل</div></div>';
+  el.innerHTML=h;hydrateIcons(el);bindAptd();
+}
+function bindAptd(){var s=g('aptd-cat');if(s)s.onchange=function(){APTD.cat=this.value;APTD.sel={};renderApTd();};}
+function aptdTg(id,on){if(on)APTD.sel[id]=1;else delete APTD.sel[id];var ctx=aptdCtx();var el=g('ap-td');var b=el&&el.querySelector('.aptd-foot .btn');var n=Object.keys(APTD.sel).length;if(b){b.disabled=!n;b.innerHTML=ic('user-plus',13)+' إضافة المحددين'+(n?' <b>'+ceN(n)+'</b>':'')+' إلى «'+esc(ctx?ctx.catName:'')+'»';}
+  var row=el&&el.querySelector('.aptd-cb[onchange*="'+id+'"]');if(row){var r=row.closest('.aptd-row');if(r)r.classList.toggle('on',!!on);}}
+function aptdAll(on){var ctx=aptdCtx();if(!ctx)return;var el=g('ap-td');el.querySelectorAll('input.aptd-cb').forEach(function(cb){var m=/aptdTg\('([^']+)'/.exec(cb.getAttribute('onchange')||'');if(!m)return;if(on)APTD.sel[m[1]]=1;else delete APTD.sel[m[1]];});renderApTd();}
+/* نسخة لاعب الإدارة الفنية إلى قائمة الفريق في البطولة — بالفئة المختارة */
+function aptdMake(td,t,catName){
+  var sp=splitName(td);
+  var p={id:uid(),name:td.name||joinName(td.fn,td.mn,td.ln),fn:td.fn||sp.first,mn:td.mn||sp.mid,ln:td.ln||sp.last,nid:normNid(td.nid||''),number:'',pos:td.pos||'',cat:catName,
+    dob:plDobTxt(td.dob)||'',nat:td.nat||'',guard:td.guardPhone||td.guard||'',guardName:td.guardName||td.mn||sp.mid||'',guardPhone:td.guardPhone||td.guard||'',phone:td.phone||'',img:td.img||'',idImg:td.idImg||'',goals:0,matches:0,src:'td',tdId:td.id};
+  t.players=t.players||[];t.players.push(p);return p;
+}
+function aptdAdd(){
+  var ctx=aptdCtx();if(!ctx){fl('aptd-err');return;}
+  var ids=Object.keys(APTD.sel);if(!ids.length){fl('aptd-err');return;}
+  if(CU.role==='coach'&&coachCats(ctx.t).indexOf(ctx.catName)<0){g('aptd-err').textContent='هذه الفئة غير مرتبطة بك';fl('aptd-err');return;}
+  var added=[],skipped=0;
+  ids.forEach(function(id){
+    var td=tdPlayer(id);if(!td)return;
+    if(aptdInRoster(td,ctx.t)){skipped++;return;}
+    var p=aptdMake(td,ctx.t,ctx.catName);added.push(p);
+    try{plPushApp(p,ctx.tname);}catch(e){console.warn('plPushApp',e);}
+  });
+  APTD.sel={};
+  if(!added.length){g('aptd-err').textContent='اللاعبون المحددون مضافون مسبقاً';fl('aptd-err');renderApTd();return;}
+  logA('إضافة '+ceN(added.length)+' لاعباً من الإدارة الفنية: '+ctx.tname+' — '+ctx.catName+' ('+added.slice(0,5).map(function(p){return p.name;}).join('، ')+(added.length>5?'…':'')+')','user-plus','#16a34a');
+  addN('أُضيف '+ceN(added.length)+' لاعباً من الإدارة الفنية',ctx.tname+' — '+ctx.catName+(skipped?' • تم تجاوز '+ceN(skipped)+' مضاف مسبقاً':''),'success');
+  sv();var ok=g('aptd-ok');if(ok)ok.textContent='تمت إضافة '+ceN(added.length)+' لاعباً';fl('aptd-ok');
+  renderApList();renderApTd();
 }
 /* قائمة «تعديل اللاعبين»: كل فئة داخل ملف يُفتح ويُغلق + بحث + فرز */
 var APQ='',APF='';
@@ -33905,7 +34034,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.11.15-r38</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.11.26-r39</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
