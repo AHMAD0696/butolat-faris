@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.06-r49">
+<meta name="build" content="2026.12.06-r51">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -1180,6 +1180,14 @@ html[data-theme="dark"] .wtab.on{background:var(--red);border-color:var(--red);c
 .bank-yr b{font-size:10.5px;background:var(--bg);border:1px solid var(--brd);padding:1px 8px;border-radius:99px}
 .sq-acts{display:flex;gap:.5rem;flex-wrap:wrap;margin:-.2rem 0 1rem}
 .sq-ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem;margin-bottom:1rem}
+.sq-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}
+.sq-ccard{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:1rem .9rem .85rem;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;border-top:4px solid #16a34a}
+.sq-ccard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.sq-ccard.none{border-top-color:#9ca3af;opacity:.85}
+.sq-ccard .sq-av span{font-size:20px}
+.sq-ccard-t{min-width:0;width:100%}.sq-ccard-t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sq-ccard-t small{display:inline-flex;align-items:center;gap:.25rem;color:var(--gray);font-size:10.5px;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-ccard-n{display:flex;gap:.4rem;width:100%}.sq-ccard-n span{flex:1;background:var(--bg);border:1px solid var(--brd);border-radius:12px;padding:.4rem .3rem;display:flex;flex-direction:column;align-items:center;line-height:1.15}.sq-ccard-n b{font-size:18px;font-weight:800;color:var(--txt)}.sq-ccard-n small{font-size:10px;color:var(--gray)}
+.sq-ccard-n span:first-child b{color:#16a34a}
 .sq-gcard{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:.9rem 1rem;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s;border-inline-start:4px solid var(--brd)}
 .sq-gcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 .sq-gcard.ok{border-inline-start-color:#16a34a}.sq-gcard.warn{border-inline-start-color:#d97706}.sq-gcard.none{border-inline-start-color:#9ca3af}
@@ -4766,7 +4774,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r49</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r51</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -21188,12 +21196,49 @@ function sqUpdLog(){var t=TDX();if(!t.rosterUpd)t.rosterUpd={};return t.rosterUp
 function sqDays(iso){if(!iso)return null;var d=new Date(iso);if(isNaN(d))return null;return Math.floor((new Date(calISO(new Date()))-new Date(calISO(d)))/864e5);}
 function sqAgo(iso){var d=sqDays(iso);if(d==null)return '—';if(d<=0)return 'اليوم';if(d===1)return 'أمس';if(d<30)return 'منذ '+ceN(d)+' يوم';if(d<365)return 'منذ '+ceN(Math.floor(d/30))+' شهر';return 'منذ أكثر من سنة';}
 
-var SQ={coach:'',q:'',view:'on',grp:''};
+var SQ={coach:'',q:'',view:'on',grp:'',cq:''};
 function sqCoach(){
   if(tdRole()==='coach')return ACL.me();
   var cs=ACL.coaches()||[];
   if(SQ.coach){var c=cs.find(function(x){return x.id===SQ.coach;});if(c)return c;}
-  return cs[0]||null;
+  return null;   /* غير المدرب: شاشة المدربين أولاً ثم يختار */
+}
+/* ملخص سريع لكل مدرب (بلا حساب الحضور): مجموعاته ولاعبوه المستمرون والمجموعات التي تحتاج تحديثاً */
+function sqCoachStats(cs){
+  var gs=ACL.groups()||[],byCoach={},gOwner={};
+  cs.forEach(function(c){byCoach[c.id]={g:0,p:0,stale:0};});
+  gs.forEach(function(gp){var cat=tdCat(gp.catId),id=gp.coachId||(cat&&cat.coachId)||'';if(!id||!byCoach[id])return;gOwner[gp.id]=id;byCoach[id].g++;if(sqGroupUpdInfo(gp.id).cls!=='ok')byCoach[id].stale++;});
+  (TDX().players||[]).forEach(function(p){var id=gOwner[p.groupId];if(!id)return;if((p.status||'active')==='left'||!tdRosOn(p))return;byCoach[id].p++;});
+  return byCoach;
+}
+function sqCoachesHTML(cs){
+  var st=sqCoachStats(cs),q=apNorm(SQ.cq||'');
+  var list=cs.filter(function(c){return !q||apNorm([c.name,c.branch,(c.branches||[]).join(' ')].join(' ')).indexOf(q)>-1;});
+  list.sort(function(a,b){return (st[b.id].g-st[a.id].g)||(st[b.id].p-st[a.id].p)||String(a.name).localeCompare(String(b.name),'ar');});
+  var tg=0,tp=0,tn=0;cs.forEach(function(c){tg+=st[c.id].g;tp+=st[c.id].p;if(!st[c.id].g)tn++;});
+  var h='<div class="sq-hero"><div class="sq-hero-main"><div class="sq-hero-ic">'+ic('whistle',26)+'</div><div><div class="sq-hero-t">المدربون</div><div class="sq-hero-s">'+ceN(cs.length)+' '+(cs.length===1?'مدرب':'مدربين')+' • '+ceN(tg)+' '+(tg===1?'مجموعة':'مجموعات')+' • '+ceN(tp)+' لاعباً مستمراً</div></div></div>'
+    +'<div class="sq-hero-upd '+(tn?'warn':'ok')+'">'+ic(tn?'info':'check',14)+'<div><b>'+(tn?ceN(tn)+' '+(tn===1?'مدرب بلا مجموعات':'مدربين بلا مجموعات'):'كل المدربين لهم مجموعات')+'</b><small>اضغط على المدرب لعرض مجموعاته ولاعبيه</small></div></div></div>';
+  h+='<div class="sq-tools"><div class="usearch">'+ic('search',14)+'<input type="text" id="sq-cq" placeholder="ابحث باسم المدرب أو الفرع…" value="'+esc(SQ.cq||'')+'" oninput="SQ.cq=this.value;sqCoachesGrid()">'+(SQ.cq?'<button class="uclear" onclick="SQ.cq=\'\';rTDSquad()">'+ic('x',13)+'</button>':'')+'</div></div>';
+  h+='<div class="sq-cgrid" id="sq-cgrid">'+sqCoachesCards(list,st)+'</div>';
+  return h;
+}
+function sqCoachesCards(list,st){
+  if(!list.length)return '<div class="empty" style="grid-column:1/-1">'+ic('whistle',30)+'<p>لا يوجد مدرب بهذا الاسم</p></div>';
+  return list.map(function(c){
+    var s=st[c.id],brs=sqCoachBranches(c);
+    return '<div class="sq-ccard'+(s.g?'':' none')+'" onclick="SQ.coach=\''+esc(c.id)+'\';SQ.grp=\'\';SQ.q=\'\';rTDSquad()">'
+      +sqAv(c,54)
+      +'<div class="sq-ccard-t"><b>'+esc(c.name)+'</b><small>'+ic('pin',10)+' '+esc(brs.length?brs.join('، '):(c.branch||'—'))+'</small></div>'
+      +'<div class="sq-ccard-n"><span><b>'+ceN(s.p)+'</b><small>'+(s.p===1?'لاعب':'لاعبين')+'</small></span><span><b>'+ceN(s.g)+'</b><small>'+(s.g===1?'مجموعة':'مجموعات')+'</small></span></div>'
+      +(s.stale?'<span class="sq-pill chg">'+ic('clock',10)+' '+ceN(s.stale)+' تحتاج تحديثاً</span>':(s.g?'<span class="sq-pill ok">'+ic('check',10)+' محدّثة</span>':'<span class="sq-pill off">بلا مجموعات</span>'))
+      +'</div>';
+  }).join('');
+}
+function sqCoachesGrid(){
+  var el=g('sq-cgrid');if(!el)return;var cs=ACL.coaches()||[],st=sqCoachStats(cs),q=apNorm(SQ.cq||'');
+  var list=cs.filter(function(c){return !q||apNorm([c.name,c.branch,(c.branches||[]).join(' ')].join(' ')).indexOf(q)>-1;});
+  list.sort(function(a,b){return (st[b.id].g-st[a.id].g)||(st[b.id].p-st[a.id].p)||String(a.name).localeCompare(String(b.name),'ar');});
+  el.innerHTML=sqCoachesCards(list,st);hydrateIcons(el);
 }
 function sqGroups(c){
   var gs=ACL.groups()||[];
@@ -21251,14 +21296,25 @@ function sqGroupUpd(){var t=TDX();if(!t.groupUpd)t.groupUpd={};return t.groupUpd
 function sqGroupTouch(gid,what){if(!gid)return;var U=sqGroupUpd();U[gid]={at:Date.now(),by:CU?CU.name:'',what:what||''};}
 function sqGroupUpdInfo(gid){var u=sqGroupUpd()[gid];if(!u)return {lbl:'لم تُحدَّث بعد',cls:'none',days:null};var d=sqDays(u.at);return {lbl:'محدّثة '+sqAgo(u.at),cls:d>45?'warn':'ok',days:d,by:u.by};}
 /* مجموعات الفرع بلا مدرب: المدرب يختارها لنفسه */
+/* فروع المدرب نفسه (المصرّح بها في سجله) — لا فروع من يتصفح (المدير يرى كل الفروع) */
+function sqCoachBranches(c){
+  var out=[];if(!c)return out;
+  try{out=ACL.authBranches(c).slice();}catch(e){}
+  if(!out.length&&c.branch)out.push(c.branch);
+  /* وإن كانت له مجموعات مسندة فعلاً في فرع آخر فهو يعمل فيه */
+  (TDX().groups||[]).forEach(function(gp){if(gp.coachId===c.id&&gp.branch&&out.indexOf(gp.branch)<0)out.push(gp.branch);});
+  return out;
+}
 function sqClaimable(c){
   if(!c)return [];
-  var brs=ACL.branches0?ACL.branches0():ACL.branches();
+  var brs=sqCoachBranches(c);
+  if(tdRole()!=='admin'){var mine=ACL.branches0?ACL.branches0():ACL.branches();brs=brs.filter(function(b){return mine.indexOf(b)>-1;});}
   return (TDX().groups||[]).filter(function(gp){if(brs.indexOf(gp.branch)<0)return false;if(gp.coachId)return false;var cat=tdCat(gp.catId);return !(cat&&cat.coachId);});
 }
 function sqClaimForm(){
   var c=sqCoach();if(!c)return;var list=sqClaimable(c);
-  var h='<div class="jnote" style="margin-bottom:.8rem">'+ic('info',12)+' هذه مجموعات فرعك التي لا مدرب لها — اختر مجموعتك لتُسند إليك وتبدأ بسحب لاعبيها.</div>';
+  var brs=sqCoachBranches(c);
+  var h='<div class="jnote" style="margin-bottom:.8rem">'+ic('info',12)+' مجموعات '+(brs.length?('فرع '+esc(brs.join('، '))):'فرع المدرب')+' التي لا مدرب لها — اختر المجموعة لتُسند إلى '+esc(c.name)+'.</div>';
   if(!list.length)h+=emptyBox('check','لا توجد مجموعات بلا مدرب في فرعك','إن كانت مجموعتك مسندة لمدرب آخر فتواصل مع إدارة الفرع');
   else{h+='<div class="aptd-list" style="max-height:none">';list.forEach(function(gp){var n=(TDX().players||[]).filter(function(p){return p.groupId===gp.id;}).length;
     h+='<div class="aptd-row"><div class="sq-grp-ic">'+ic('cal',15)+'</div><div class="aptd-i"><b>'+esc(gp.cat||gp.name)+'</b><small>'+esc(gp.branch||'')+' • '+esc(sqGroupShort(gp))+' • '+ceN(n)+' لاعب</small></div><button class="btn btn-r btn-sm" onclick="sqClaim(\''+gp.id+'\')">'+ic('check',12)+' مجموعتي</button></div>';});h+='</div>';}
@@ -21266,6 +21322,7 @@ function sqClaimForm(){
 }
 function sqClaim(gid){
   var c=sqCoach(),gp=tdGroup(gid);if(!c||!gp||gp.coachId)return;
+  if(!sqClaimable(c).some(function(x){return x.id===gid;}))return;
   askConfirm('إسناد مجموعة «'+(gp.cat||gp.name)+'» إليك؟',function(){gp.coachId=c.id;sqGroupTouch(gid,'claim');logA('المدرب '+c.name+' اختار مجموعة: '+(gp.cat||gp.name)+' — '+(gp.branch||''),'users','#1565c0');sv();fpgHide();SQ.grp=gid;rTDSquad();},'نعم');
 }
 /* حذف لاعب من المجموعة (يبقى في الفرع بلا مجموعة) */
@@ -21333,11 +21390,15 @@ function rTDSquad(){
   var c=sqCoach(),isCoach=tdRole()==='coach';
   if(SQ.grp&&!tdGroup(SQ.grp))SQ.grp='';
   var gp0=SQ.grp?tdGroup(SQ.grp):null;
-  var h=tdHead('users',gp0?(gp0.cat||gp0.name):'مجموعاتي',gp0?esc(gp0.branch||'')+' — '+esc(sqGroupShort(gp0))+' — اسحب لاعبيك من الفرع، انقل، أخرج، وأضفهم للبطولة':'مجموعاتك بلاعبيها — كل مجموعة تُحدَّث من داخلها: سحب لاعبين من الفرع، نقل، إخراج، وتحديث المستمرين',
+  var h=tdHead('users',gp0?(gp0.cat||gp0.name):'مجموعاتي',gp0?esc(gp0.branch||'')+' — '+esc(sqGroupShort(gp0))+' — اسحب لاعبيك من الفرع، انقل، أخرج، وأضفهم للبطولة':(!isCoach&&!c?'المدربون في نطاقك — تحت كل مدرب عدد لاعبيه ومجموعاته، اضغط عليه لعرض مجموعاته':'مجموعاتك بلاعبيها — كل مجموعة تُحدَّث من داخلها: سحب لاعبين من الفرع، نقل، إخراج، وتحديث المستمرين'),
     '<div class="pg-acts">'+(gp0?'<button class="btn btn-g btn-sm" onclick="SQ.grp=\'\';rTDSquad()">'+ic('swap',13)+' كل المجموعات</button>':'')+(c&&!gp0?'<button class="btn btn-r btn-sm" onclick="sqUpdOpen()">'+ic('swap',13)+' تحديث اللاعبين المستمرين</button>':'')+(c?'<button class="btn btn-o btn-sm" onclick="sqExport()">'+ic('doc',13)+' تصدير Excel</button>':'')+'</div>');
   if(!isCoach){
     var cs=ACL.coaches()||[];
-    h+='<div class="sq-coachsel"><label>'+ic('whistle',13)+' المدرب</label><select onchange="SQ.coach=this.value;SQ.grp=\'\';rTDSquad()">'+(cs.length?cs.map(function(x){return '<option value="'+esc(x.id)+'"'+(c&&c.id===x.id?' selected':'')+'>'+esc(x.name)+'</option>';}).join(''):'<option value="">لا يوجد مدربون في نطاقك</option>')+'</select></div>';
+    if(!c){
+      /* شاشة المدربين أولاً: بطاقة لكل مدرب بعدد لاعبيه ومجموعاته */
+      el.innerHTML=h+(cs.length?sqCoachesHTML(cs):emptyBox('whistle','لا يوجد مدربون في نطاقك','عند إضافة مدربين في فروعك تظهر بطاقاتهم هنا'));hydrateIcons(el);return;
+    }
+    h+='<div class="sq-coachsel"><button class="btn btn-g btn-sm" onclick="SQ.coach=\'\';SQ.grp=\'\';rTDSquad()">'+ic('whistle',13)+' كل المدربين</button><label>'+ic('whistle',13)+' المدرب</label><select onchange="SQ.coach=this.value;SQ.grp=\'\';rTDSquad()">'+cs.map(function(x){return '<option value="'+esc(x.id)+'"'+(c.id===x.id?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select></div>';
   }
   if(!c){el.innerHTML=h+emptyBox('whistle','لا يوجد مدرب مرتبط بحسابك','اطلب من الإدارة ربط حسابك بسجل مدرب');hydrateIcons(el);return;}
   var gs=sqGroups(c),ps=sqPlayers(c);
@@ -34919,7 +34980,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r49</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r51</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
