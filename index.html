@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.06-r53">
+<meta name="build" content="2026.12.06-r54">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -1180,6 +1180,41 @@ html[data-theme="dark"] .wtab.on{background:var(--red);border-color:var(--red);c
 .bank-yr b{font-size:10.5px;background:var(--bg);border:1px solid var(--brd);padding:1px 8px;border-radius:99px}
 .sq-acts{display:flex;gap:.5rem;flex-wrap:wrap;margin:-.2rem 0 1rem}
 .sq-ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem;margin-bottom:1rem}
+
+/* ===== متابعة فنية يومية ===== */
+.tf-bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.tf-bar select{padding:8px 10px;border:1.5px solid var(--brd);border-radius:10px;background:var(--sur);color:var(--txt);font-family:inherit;font-size:12px}
+.tf-seg{display:inline-flex;background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:3px;gap:2px}
+.tf-seg button{border:none;background:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--gray);padding:6px 12px;border-radius:9px;cursor:pointer}
+.tf-seg button.on{background:var(--navy);color:#fff}
+.tf-nav{display:inline-flex;align-items:center;gap:.3rem}.tf-nav input{padding:7px 9px;border:1.5px solid var(--brd);border-radius:10px;background:var(--sur);color:var(--txt);font-family:inherit;font-size:12px}
+.tf-stats .astat{min-width:0}
+.tf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem;margin-bottom:1rem}
+.tf-card{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:.9rem 1rem;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s;border-inline-start:4px solid var(--brd)}
+.tf-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.tf-card.ok{border-inline-start-color:#16a34a}.tf-card.warn{border-inline-start-color:#d97706}.tf-card.bad{border-inline-start-color:#DD1D45}.tf-card.none{border-inline-start-color:#9ca3af}
+.tf-card-hd{display:flex;align-items:center;gap:.6rem}.tf-card-t{flex:1;min-width:0}.tf-card-t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tf-card-t small{display:block;color:var(--gray);font-size:10.5px;margin-top:2px}
+.tf-logo{border-radius:12px;overflow:hidden;flex:none;background:var(--bg);border:1px solid var(--brd)}.tf-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.tf-logo-i{display:grid;place-items:center;background:linear-gradient(145deg,#20226a,var(--navy));color:#fff;font-weight:800;font-size:16px}
+.tf-card-rows{display:grid;gap:.3rem;margin:.7rem 0 .6rem}
+.tf-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:11.5px}.tf-row span{display:inline-flex;align-items:center;gap:.3rem;color:var(--gray)}.tf-row b{font-weight:700;text-align:end}.tf-row small{font-weight:500;color:var(--gray)}
+.tf-miss{font-style:normal;color:var(--red);font-weight:700;font-size:10.5px;background:rgba(221,29,69,.1);border-radius:8px;padding:1px 6px;margin-inline-start:3px}
+.tf-card-ft{display:flex;gap:.35rem;flex-wrap:wrap;border-top:1px dashed var(--brd);padding-top:.55rem}
+.tf-note{font-size:11.5px;color:var(--gray);display:flex;align-items:center;gap:.35rem;margin:.4rem 0 .8rem;flex-wrap:wrap}
+.tf-week th small{display:block;font-weight:500;color:var(--gray);font-size:10px}.tf-week th.tf-today,.tf-week td.tf-today{background:rgba(221,29,69,.05)}
+.tf-cell{vertical-align:top;min-width:120px}.tf-empty{color:var(--brd)}
+.tf-chip{display:flex;align-items:center;gap:.35rem;width:100%;text-align:start;border:1px solid var(--brd);background:var(--bg);border-radius:9px;padding:4px 7px;font-family:inherit;font-size:11px;color:var(--txt);cursor:pointer;margin-bottom:3px}
+.tf-chip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tf-chip b{font-size:10.5px}
+.tf-chip.done{border-color:rgba(22,163,74,.5);background:rgba(22,163,74,.08);color:#16a34a}.tf-chip.missed{border-color:rgba(221,29,69,.5);background:rgba(221,29,69,.08);color:var(--red)}.tf-chip.live{border-color:rgba(217,119,6,.6);background:rgba(217,119,6,.1);color:#b45309}.tf-chip.cancel{opacity:.5;text-decoration:line-through}
+.tf-st{display:inline-flex;align-items:center;gap:.3rem;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--bg);color:var(--gray)}
+.tf-st.done{color:#16a34a;background:rgba(22,163,74,.1)}.tf-st.missed{color:var(--red);background:rgba(221,29,69,.1)}.tf-st.live{color:#b45309;background:rgba(217,119,6,.12)}
+.tf-tasks{display:grid;gap:.5rem;margin-bottom:1.2rem}
+.tf-task{display:flex;align-items:center;gap:.7rem;background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:.7rem .9rem;border-inline-start:4px solid var(--brd)}
+.tf-task>div{flex:1;min-width:0}.tf-task b{display:block;font-size:12.5px}.tf-task small{display:block;color:var(--gray);font-size:11px;margin-top:2px}
+.tf-task.err{border-inline-start-color:var(--red)}.tf-task.warn{border-inline-start-color:#d97706}.tf-task.info{border-inline-start-color:#1565c0}
+.tf-sess-hd{display:flex;align-items:flex-start;gap:.7rem}.tf-sess-hd>div{flex:1}.tf-sess-hd b{display:block;font-size:14px}.tf-sess-hd small{display:block;color:var(--gray);font-size:11.5px;margin-top:2px}
+.tf-att{display:flex;flex-wrap:wrap;gap:.35rem}.tf-att-p{display:inline-flex;flex-direction:column;border:1px solid var(--brd);border-inline-start:3px solid var(--c);border-radius:8px;padding:3px 8px;font-size:11.5px;background:var(--bg)}.tf-att-p small{color:var(--c);font-size:10px;font-weight:700}
+@media(max-width:760px){.tf-grid{grid-template-columns:1fr}.tf-bar{gap:.4rem}}
 .sq-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}
 .sq-ccard{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:1rem .9rem .85rem;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;border-top:4px solid #16a34a}
 .sq-ccard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
@@ -4776,7 +4811,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r53</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r54</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -5398,6 +5433,7 @@ body.wb-on #WB{display:block}
 </nav>
 <aside class="sbar" id="ad-sbar"><div class="sb-brand"></div><div class="sb-hd">الأقسام</div><nav class="sb-links" id="ad-sbar-links"></nav><div class="sb-foot"></div></aside>
 <div class="mob-menu" id="admm"></div>
+<div id="adpg-tfollow" class="page"><div class="sec" id="adc-tfollow"></div></div>
 <div id="adpg-branches" class="page on"><div class="sec" id="adc-branches"></div></div>
 <div id="adpg-cal" class="page"><div class="sec" id="adc-cal"></div></div>
 <div id="adpg-compare" class="page"><div class="sec" id="adc-compare"></div></div>
@@ -21812,6 +21848,393 @@ function bankBody(){
 function bankNtDrill(id){var d=(NTX().drills||[]).find(function(x){return x.id===id;});if(!d)return;var sq=ntSquad(d.scope);xDrillView(d,[['cal',d.date?tdDayLabel(d.date):'—'],['users',sq?sq.name:'منتخب فارس'],['crown','منتخب فارس']],'');}
 function bankToggleOpen(){var st=TDX().settings||(TDX().settings={});st.bankOpen=!st.bankOpen;logA('بنك فارس: '+(st.bankOpen?'متاح للمدربين':'مخفي عن المدربين'),'image','#1565c0');sv();rTDBank();}
 
+/* ==========================================================================
+   متابعة فنية يومية للفروع — الإدارة والمتابعة
+   ثلاث طبقات: كل الفروع في شاشة واحدة ← الفرع (شبكة الأسبوع، المدربون،
+   المجموعات، المهام) ← الحصة. الحصة المخططة من جدول الفترات (أيام المجموعة)،
+   والمنجزة ما حُضّر في «وضع الملعب» بتاريخها، والفائتة ما مضى وقتها بلا تحضير.
+   الإجازات من التقويم الموسمي والإلغاءات من التمارين تُستثنى من المخطط.
+========================================================================== */
+var TF={date:'',range:'week',branch:'',sort:'weak',city:'',tab:'week',q:'',auto:null};
+var TF_DAYS=[['sat','السبت',6],['sun','الأحد',0],['mon','الاثنين',1],['tue','الثلاثاء',2],['wed','الأربعاء',3],['thu','الخميس',4]];
+function tfToday(){return calISO(new Date());}
+function tfDate(){if(!TF.date)TF.date=tfToday();return TF.date;}
+function tfWeekStart(iso){var d=calD(iso+'T12:00:00');if(!d)d=new Date();var back=(d.getDay()+1)%7;d.setDate(d.getDate()-back);return calISO(d);}
+function tfRange(){
+  var d=tfDate();
+  if(TF.range==='day')return {from:d,to:d};
+  if(TF.range==='month'){var x=calD(d+'T12:00:00');var f=calISO(new Date(x.getFullYear(),x.getMonth(),1)),t=calISO(new Date(x.getFullYear(),x.getMonth()+1,0));return {from:f,to:t};}
+  var ws=tfWeekStart(d);return {from:ws,to:agAdd(ws,6)};
+}
+function tfRangeLabel(){
+  var R=tfRange();
+  if(TF.range==='day')return calDayLabel(R.from);
+  if(TF.range==='month')return calMonthLabel(R.from.slice(0,7));
+  return 'أسبوع '+calD(R.from+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'short'})+' — '+calD(R.to+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'short'});
+}
+function tfNav(dir){var d=tfDate();if(TF.range==='day')TF.date=agAdd(d,dir);else if(TF.range==='week')TF.date=agAdd(d,7*dir);else{var x=calD(d.slice(0,7)+'-01T12:00:00');x.setMonth(x.getMonth()+dir);TF.date=calISO(x);}rADTFollow();}
+function tfNowMin(){var n=new Date();return n.getHours()*60+n.getMinutes();}
+/* الحصص المخططة لفرع في مدى — كل حصة مشتركة (نفس الفترة والملعب) حدث واحد */
+function tfPlanned(bn,from,to){
+  var t=TDX(),out=[],today=tfToday(),now=tfNowMin();
+  if(!t.sessOv)t.sessOv={};
+  var groups=(t.groups||[]).filter(function(gg){return gg.branch===bn&&gg.periodId;});
+  var pcnt={};(t.players||[]).forEach(function(p){if(p.groupId&&(p.status||'active')!=='left'&&tdRosOn(p))pcnt[p.groupId]=(pcnt[p.groupId]||0)+1;});
+  var bundles=tdBundlesOf(groups).filter(function(b){return b.ids.some(function(id){return pcnt[id];});});
+  var hs=agHolidays('td',bn),dates=agDates(from,to);
+  dates.forEach(function(iso){
+    var code=agDayCode(iso),hol=agInHoliday(hs,iso);
+    if(hol)return;
+    bundles.forEach(function(b){
+      var gg=b.main,pr=tdPeriod(gg.periodId);if(!pr)return;
+      var days=gg.days||pr.days||'';if(!days||days!==code)return;
+      var key='s|'+gg.id+'|'+iso,ov=t.sessOv[key]||null;
+      if(!ov)b.ids.some(function(id){var o=t.sessOv['s|'+id+'|'+iso];if(o){ov=o;return true;}return false;});
+      if(ov&&ov.matchId)return;
+      var sess=null;b.ids.some(function(id){sess=tdSessionFind(id,iso);return !!sess;});
+      var t1=(ov&&ov.t1)||pr.t1||'',t2=(ov&&ov.t2)||pr.t2||'';
+      var st;
+      if(ov&&ov.cancel)st='cancel';
+      else if(sess)st='done';
+      else if(iso<today)st='missed';
+      else if(iso===today){var end=t2?tpMin(t2):(t1?tpMin(t1)+90:9999);st=now>end?'missed':(t1&&now>=tpMin(t1)?'live':'sched');}
+      else st='sched';
+      var n=0;b.ids.forEach(function(id){n+=pcnt[id]||0;});
+      var att=null;
+      if(sess){var all={};b.ids.forEach(function(id){var s2=tdSessionFind(id,iso);if(s2&&s2.rows)Object.keys(s2.rows).forEach(function(k){all[k]=s2.rows[k];});});att=fmStats(all);}
+      var cids=[];b.groups.forEach(function(x){var c=tdGroupCoachId(x.id);if(c&&cids.indexOf(c)<0)cids.push(c);});
+      out.push({key:key,date:iso,b:b,gid:gg.id,gids:b.ids,pr:pr,t1:t1,t2:t2,title:tdBundleTitle(b),pitch:gg.pitchId?tdPitchLabel(gg.branch,gg.pitchId):'',coachIds:cids,n:n,status:st,sess:sess,att:att,note:ov&&ov.note||''});
+    });
+  });
+  /* حصص إضافية يدوية */
+  (t.sessExtra||[]).forEach(function(x){
+    if(x.date<from||x.date>to)return;var gg=tdGroup(x.groupId);if(!gg||gg.branch!==bn)return;
+    if(agInHoliday(hs,x.date))return;
+    var sess=tdSessionFind(x.groupId,x.date),st;
+    if(x.cancel)st='cancel';else if(sess)st='done';else if(x.date<today)st='missed';
+    else if(x.date===today){var end=x.t2?tpMin(x.t2):(x.t1?tpMin(x.t1)+90:9999);st=now>end?'missed':(x.t1&&now>=tpMin(x.t1)?'live':'sched');}else st='sched';
+    var cid=x.cover&&x.coverBy?x.coverBy:tdGroupCoachId(gg.id);
+    out.push({key:'x|'+x.id,date:x.date,b:null,gid:gg.id,gids:[gg.id],pr:gg.periodId?tdPeriod(gg.periodId):null,t1:x.t1||'',t2:x.t2||'',title:(x.cover?'تغطية — ':'إضافي — ')+(gg.cat||tdCatName(gg.catId)),pitch:'',coachIds:cid?[cid]:[],n:pcnt[gg.id]||0,status:st,sess:sess,att:sess?fmStats(sess.rows):null,note:x.note||'',extra:true});
+  });
+  out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(tpMin(a.t1)-tpMin(b.t1)));});
+  return out;
+}
+function tfSum(list){
+  var o={planned:0,done:0,missed:0,sched:0,live:0,cancel:0,present:0,total:0};
+  list.forEach(function(e){
+    if(e.status==='cancel'){o.cancel++;return;}
+    o.planned++;o[e.status]=(o[e.status]||0)+1;
+    if(e.att){o.present+=e.att.present;o.total+=e.att.total;}
+  });
+  o.pct=o.planned?Math.round(o.done*100/o.planned):null;
+  o.due=o.done+o.missed;              /* ما كان يجب أن يُنجز حتى الآن */
+  o.duePct=o.due?Math.round(o.done*100/o.due):null;
+  o.attPct=o.total?Math.round(o.present*100/o.total):null;
+  return o;
+}
+function tfColor(pct){return pct==null?'var(--gray)':(pct>=85?'#16a34a':(pct>=60?'#d97706':'#DD1D45'));}
+function tfCls(pct){return pct==null?'none':(pct>=85?'ok':(pct>=60?'warn':'bad'));}
+/* تنبيهات الفرع: ما يحتاج تدخلاً */
+function tfAlerts(bn){
+  var t=TDX(),out=[];
+  var gs=(t.groups||[]).filter(function(gg){return gg.branch===bn;});
+  var ps=(t.players||[]).filter(function(p){return p.branch===bn&&(p.status||'active')!=='left';});
+  var pc={};ps.forEach(function(p){if(p.groupId&&tdRosOn(p))pc[p.groupId]=(pc[p.groupId]||0)+1;});
+  var noCoach=gs.filter(function(gg){return pc[gg.id]&&!tdGroupCoachId(gg.id);});
+  var stale=gs.filter(function(gg){return pc[gg.id]&&sqGroupUpdInfo(gg.id).cls!=='ok';});
+  var noGroup=ps.filter(function(p){return !p.groupId||!tdGroup(p.groupId);});
+  var expired=ps.filter(function(p){var s=tdSubState(p);return s&&s.status==='منتهي';});
+  var noSched=gs.filter(function(gg){return pc[gg.id]&&(!gg.periodId||!(gg.days||(tdPeriod(gg.periodId)||{}).days));});
+  if(noCoach.length)out.push({k:'nocoach',sev:'err',n:noCoach.length,txt:ceN(noCoach.length)+' مجموعة بلاعبين بلا مدرب',sub:noCoach.map(function(g){return g.cat||g.name;}).slice(0,6).join('، '),go:"adbOpen('"+jq(bn)+"','cats')",act:'إسناد مدرب'});
+  if(noSched.length)out.push({k:'nosched',sev:'err',n:noSched.length,txt:ceN(noSched.length)+' مجموعة بلا فترة أو أيام — لا تُحسب لها حصص',sub:noSched.map(function(g){return g.cat||g.name;}).slice(0,6).join('، '),go:"adbOpen('"+jq(bn)+"','slots')",act:'ضبط الجدول'});
+  if(stale.length)out.push({k:'stale',sev:'warn',n:stale.length,txt:ceN(stale.length)+' مجموعة لم يحدّثها مدربها (أكثر من 45 يوماً أو أبداً)',sub:stale.map(function(g){return g.cat||g.name;}).slice(0,6).join('، '),go:"TF.tab='groups';rADTFollow()",act:'عرض المجموعات'});
+  if(noGroup.length)out.push({k:'nogroup',sev:'warn',n:noGroup.length,txt:ceN(noGroup.length)+' لاعب بلا مجموعة',sub:noGroup.slice(0,5).map(function(p){return p.name;}).join('، ')+(noGroup.length>5?'…':''),go:"adbOpen('"+jq(bn)+"','slots')",act:'توزيع اللاعبين'});
+  if(expired.length)out.push({k:'expired',sev:'info',n:expired.length,txt:ceN(expired.length)+' اشتراك منتهٍ لدى لاعبين مستمرين',sub:'',go:"adP('players')",act:'اللاعبون'});
+  return out;
+}
+/* ملخص فرع في المدى الحالي */
+function tfBranchStat(bn,R){
+  var t=TDX(),today=tfToday();
+  var list=tfPlanned(bn,R.from,R.to),sum=tfSum(list);
+  var tl=(R.from<=today&&today<=R.to)?list.filter(function(e){return e.date===today;}):tfPlanned(bn,today,today);
+  var ts=tfSum(tl);
+  var next=tl.filter(function(e){return e.status==='sched'||e.status==='live';})[0]||null;
+  var coaches=(t.coaches||[]).filter(function(c){return coachBranches(c).indexOf(bn)>-1;});
+  var cstat={};list.forEach(function(e){e.coachIds.forEach(function(id){var o=cstat[id]||(cstat[id]={planned:0,done:0,missed:0});if(e.status==='cancel')return;o.planned++;if(e.status==='done')o.done++;if(e.status==='missed')o.missed++;});});
+  var behind=Object.keys(cstat).filter(function(id){return cstat[id].missed>0;}).length;
+  var players=(t.players||[]).filter(function(p){return p.branch===bn&&(p.status||'active')!=='left'&&tdRosOn(p);}).length;
+  var alerts=tfAlerts(bn),errs=alerts.filter(function(a){return a.sev==='err';}).length;
+  return {bn:bn,list:list,sum:sum,today:tl,ts:ts,next:next,coaches:coaches,cstat:cstat,behind:behind,players:players,alerts:alerts,errs:errs};
+}
+function tfLogo(b,sz){sz=sz||44;return b&&b.img?'<div class="tf-logo" style="width:'+sz+'px;height:'+sz+'px"><img src="'+srcOK(b.img)+'" alt=""></div>':'<div class="tf-logo tf-logo-i" style="width:'+sz+'px;height:'+sz+'px">'+esc(ti((b&&b.name)||'ف'))+'</div>';}
+function tfStatusIc(st){return st==='done'?ic('check',11):(st==='missed'?ic('x',11):(st==='live'?ic('zap',11):(st==='cancel'?ic('x',11):ic('clock',11))));}
+var TF_ST={done:'محضَّرة',missed:'فائتة',sched:'قادمة',live:'جارية الآن',cancel:'ملغاة'};
+/* ===== الصفحة ===== */
+function rADTFollow(){
+  var el=g('adc-tfollow');if(!el)return;
+  var t=TDX(),R=tfRange();
+  var brs=(t.branches||[]).slice();
+  if(TF.branch&&!brs.some(function(b){return b.name===TF.branch;}))TF.branch='';
+  if(TF.branch){tfBranchPage(el,R);return;}
+  var cities=[];brs.forEach(function(b){if(b.city&&cities.indexOf(b.city)<0)cities.push(b.city);});
+  if(TF.city&&cities.indexOf(TF.city)<0)TF.city='';
+  var shown=brs.filter(function(b){return (!TF.city||b.city===TF.city)&&(!TF.q||apNorm(b.name+' '+(b.city||'')).indexOf(apNorm(TF.q))>-1);});
+  var stats=shown.map(function(b){return tfBranchStat(b.name,R);});
+  var all=stats.reduce(function(o,s){o.planned+=s.sum.planned;o.done+=s.sum.done;o.missed+=s.sum.missed;o.present+=s.sum.present;o.total+=s.sum.total;o.tPlanned+=s.ts.planned;o.tDone+=s.ts.done;o.tMissed+=s.ts.missed;o.behind+=s.behind;o.noCoach+=s.alerts.filter(function(a){return a.k==='nocoach';}).reduce(function(x,a){return x+a.n;},0);if(s.today.length)o.active++;return o;},{planned:0,done:0,missed:0,present:0,total:0,tPlanned:0,tDone:0,tMissed:0,behind:0,noCoach:0,active:0});
+  if(TF.sort==='weak')stats.sort(function(a,b){var x=a.sum.duePct==null?101:a.sum.duePct,y=b.sum.duePct==null?101:b.sum.duePct;return x-y||b.errs-a.errs||a.bn.localeCompare(b.bn,'ar');});
+  else if(TF.sort==='size')stats.sort(function(a,b){return b.players-a.players;});
+  else stats.sort(function(a,b){return a.bn.localeCompare(b.bn,'ar');});
+  var h=adHead('zap','متابعة فنية يومية','كل الفروع في شاشة واحدة: حصص اليوم والأسبوع، الحضور، المدربون، وما يحتاج تدخلك — اضغط على الفرع للتفاصيل',
+    '<div class="pg-acts"><button class="btn btn-o btn-sm" onclick="tfPrint()">'+ic('doc',13)+' تقرير اليوم</button><button class="btn btn-g btn-sm" onclick="tfCSV()">'+ic('table',13)+' Excel</button></div>');
+  h+=tfBarHTML(cities);
+  /* ما يحتاج تدخلك اليوم */
+  var need=[];
+  if(all.tMissed)need.push(ceN(all.tMissed)+' حصة فائتة اليوم');
+  if(all.noCoach)need.push(ceN(all.noCoach)+' مجموعة بلا مدرب');
+  if(all.behind)need.push(ceN(all.behind)+' مدرباً لديه حصص فائتة في '+(TF.range==='day'?'اليوم':(TF.range==='week'?'الأسبوع':'الشهر')));
+  h+='<div class="sq-hero" style="margin-bottom:1rem"><div class="sq-hero-main"><div class="sq-hero-ic">'+ic('zap',26)+'</div><div><div class="sq-hero-t">'+esc(tfRangeLabel())+'</div><div class="sq-hero-s">'+ceN(shown.length)+' فرع • '+ceN(all.planned)+' حصة مخططة • '+ceN(all.done)+' منجزة'+(all.missed?' • '+ceN(all.missed)+' فائتة':'')+'</div></div></div>'
+    +'<div class="sq-hero-upd '+(need.length?'warn':'ok')+'">'+ic(need.length?'info':'check',14)+'<div><b>'+(need.length?'يحتاج تدخلك':'لا شيء عالق')+'</b><small>'+(need.length?esc(need.join(' • ')):'كل الحصص المستحقة محضَّرة وكل المجموعات لها مدرب')+'</small></div></div></div>';
+  var tdPct=all.tPlanned?Math.round(all.tDone*100/all.tPlanned):null,attPct=all.total?Math.round(all.present*100/all.total):null;
+  h+='<div class="astats sq-stats tf-stats">'
+    +'<div class="astat"><div class="n">'+ceN(all.active)+'</div><div class="l">فرع يتدرب اليوم</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+tfColor(tdPct)+'">'+ceN(all.tDone)+'<small style="font-size:12px;color:var(--gray)"> / '+ceN(all.tPlanned)+'</small></div><div class="l">حصص اليوم المحضَّرة</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+tfColor(attPct)+'">'+(attPct==null?'—':ceN(attPct)+'%')+'</div><div class="l">الحضور ('+(TF.range==='day'?'اليوم':(TF.range==='week'?'الأسبوع':'الشهر'))+')</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+(all.behind?'#DD1D45':'var(--txt)')+'">'+ceN(all.behind)+'</div><div class="l">مدربون لديهم حصص فائتة</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+(all.noCoach?'#DD1D45':'var(--txt)')+'">'+ceN(all.noCoach)+'</div><div class="l">مجموعات بلا مدرب</div></div>'
+    +'</div>';
+  if(!stats.length)h+=emptyBox('pin','لا توجد فروع','أضف الفروع من صفحة الفروع');
+  else{
+    h+='<div class="tf-grid">';
+    stats.forEach(function(s){h+=tfCardHTML(s);});
+    h+='</div>';
+  }
+  el.innerHTML=h;hydrateIcons(el);
+}
+function tfBarHTML(cities){
+  var h='<div class="tf-bar">';
+  h+='<div class="tf-seg">'+[['day','اليوم'],['week','الأسبوع'],['month','الشهر']].map(function(x){return '<button class="'+(TF.range===x[0]?'on':'')+'" onclick="TF.range=\''+x[0]+'\';rADTFollow()">'+x[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="tf-nav"><button class="ab" onclick="tfNav(-1)" title="السابق">'+ic('chev-r',12)+'</button><input type="date" value="'+esc(tfDate())+'" onchange="TF.date=this.value;rADTFollow()" style="direction:ltr"><button class="ab" onclick="tfNav(1)" title="التالي">'+ic('chev-l',12)+'</button><button class="btn btn-g btn-sm" onclick="TF.date=tfToday();rADTFollow()">اليوم</button></div>';
+  if(!TF.branch){
+    if(cities&&cities.length>1)h+='<select onchange="TF.city=this.value;rADTFollow()"><option value="">كل المدن</option>'+cities.map(function(c){return '<option value="'+esc(c)+'"'+(TF.city===c?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>';
+    h+='<select onchange="TF.sort=this.value;rADTFollow()"><option value="weak"'+(TF.sort==='weak'?' selected':'')+'>الأضعف إنجازاً أولاً</option><option value="abc"'+(TF.sort==='abc'?' selected':'')+'>أبجدي</option><option value="size"'+(TF.sort==='size'?' selected':'')+'>الأكبر أولاً</option></select>';
+    h+='<div class="usearch" style="flex:1;min-width:160px">'+ic('search',13)+'<input type="text" placeholder="ابحث عن فرع…" value="'+esc(TF.q)+'" oninput="TF.q=this.value;rADTFollow()"></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function tfCardHTML(s){
+  var b=(TDX().branches||[]).find(function(x){return x.name===s.bn;})||{name:s.bn};
+  var pct=s.sum.duePct,cls=tfCls(s.sum.planned?pct:null);
+  var h='<div class="tf-card '+cls+'" onclick="TF.branch=\''+jq(s.bn)+'\';TF.tab=\'week\';rADTFollow()">';
+  h+='<div class="tf-card-hd">'+tfLogo(b,46)+'<div class="tf-card-t"><b>'+esc(b.name)+'</b><small>'+esc(b.city||'—')+' • '+ceN(s.players)+' لاعب • '+ceN(s.coaches.length)+' مدرب</small></div>'+sqRing(s.sum.planned?pct:null,tfColor(pct),50)+'</div>';
+  h+='<div class="tf-card-rows">';
+  h+='<div class="tf-row"><span>'+ic('cal',11)+' حصص '+(TF.range==='day'?'اليوم':(TF.range==='week'?'الأسبوع':'الشهر'))+'</span><b>'+ceN(s.sum.done)+' <small>من '+ceN(s.sum.planned)+'</small>'+(s.sum.missed?' <i class="tf-miss">'+ceN(s.sum.missed)+' فائتة</i>':'')+'</b></div>';
+  var tdTxt=s.today.length?(ceN(s.ts.done)+' محضَّرة • '+ceN(s.ts.sched+s.ts.live)+' متبقية'+(s.ts.missed?' • <i class="tf-miss">'+ceN(s.ts.missed)+' فائتة</i>':'')):'لا حصص اليوم';
+  h+='<div class="tf-row"><span>'+ic('whistle',11)+' اليوم</span><b>'+tdTxt+'</b></div>';
+  if(s.next)h+='<div class="tf-row"><span>'+ic('clock',11)+' القادمة</span><b><bdi class="ltr">'+esc(s.next.t1||'—')+'</bdi> — '+esc(s.next.title)+'</b></div>';
+  h+='<div class="tf-row"><span>'+ic('check',11)+' الحضور</span><b style="color:'+tfColor(s.sum.attPct)+'">'+(s.sum.attPct==null?'—':ceN(s.sum.attPct)+'%')+'</b></div>';
+  h+='<div class="tf-row"><span>'+ic('users',11)+' المدربون</span><b>'+ceN(s.coaches.length)+(s.behind?' <i class="tf-miss">'+ceN(s.behind)+' لديهم فائتة</i>':' <small style="color:#16a34a">كلهم ملتزمون</small>')+'</b></div>';
+  h+='</div>';
+  if(s.alerts.length)h+='<div class="tf-card-ft">'+s.alerts.slice(0,3).map(function(a){return '<span class="sq-pill '+(a.sev==='err'?'off':(a.sev==='warn'?'chg':'ok'))+'" style="'+(a.sev==='err'?'color:var(--red);background:rgba(221,29,69,.1)':'')+'">'+ic('info',10)+' '+esc(a.txt)+'</span>';}).join('')+'</div>';
+  else h+='<div class="tf-card-ft"><span class="sq-pill ok">'+ic('check',10)+' لا تنبيهات</span></div>';
+  h+='</div>';
+  return h;
+}
+/* ===== صفحة الفرع ===== */
+function tfBranchPage(el,R){
+  var t=TDX(),bn=TF.branch,b=(t.branches||[]).find(function(x){return x.name===bn;})||{name:bn};
+  var s=tfBranchStat(bn,R);
+  var staff=(t.staff||[]).filter(function(x){return coachBranches(x).indexOf(bn)>-1;}).map(function(x){return x.name;});
+  var h=stBack('TF.branch=\'\';rADTFollow()','كل الفروع');
+  h+=adHead('zap',bn,'متابعة فنية يومية — '+esc(tfRangeLabel()),
+    '<div class="pg-acts"><button class="btn btn-o btn-sm" onclick="adbOpen(\''+jq(bn)+'\',\'info\')">'+ic('pin',13)+' إدارة الفرع</button><button class="btn btn-g btn-sm" onclick="tfCSV(\''+jq(bn)+'\')">'+ic('table',13)+' Excel</button></div>');
+  h+=tfBarHTML();
+  h+='<div class="sq-hero" style="margin-bottom:1rem"><div class="sq-hero-main">'+tfLogo(b,52)+'<div><div class="sq-hero-t">'+esc(bn)+' <small style="font-weight:500;opacity:.8;font-size:12px">'+esc(b.city||'')+'</small></div><div class="sq-hero-s">'+ceN(s.players)+' لاعباً مستمراً • '+ceN(s.coaches.length)+' مدرب'+(staff.length?' • الإداريون: '+esc(staff.join('، ')):'')+'</div></div></div>'
+    +'<div class="sq-hero-upd '+(s.errs?'warn':(s.alerts.length?'warn':'ok'))+'">'+ic(s.alerts.length?'info':'check',14)+'<div><b>'+(s.alerts.length?ceN(s.alerts.length)+' تنبيهات':'لا تنبيهات')+'</b><small>'+(s.alerts.length?esc(s.alerts[0].txt):'الفرع منضبط')+'</small></div></div></div>';
+  h+='<div class="astats sq-stats tf-stats">'
+    +'<div class="astat"><div class="n" style="color:'+tfColor(s.sum.planned?s.sum.duePct:null)+'">'+ceN(s.sum.done)+'<small style="font-size:12px;color:var(--gray)"> / '+ceN(s.sum.planned)+'</small></div><div class="l">حصص منجزة / مخططة</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+(s.sum.missed?'#DD1D45':'var(--txt)')+'">'+ceN(s.sum.missed)+'</div><div class="l">فائتة</div></div>'
+    +'<div class="astat"><div class="n">'+ceN(s.sum.sched+s.sum.live)+'</div><div class="l">قادمة</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+tfColor(s.sum.attPct)+'">'+(s.sum.attPct==null?'—':ceN(s.sum.attPct)+'%')+'</div><div class="l">الحضور</div></div>'
+    +'<div class="astat"><div class="n" style="color:'+(s.behind?'#DD1D45':'var(--txt)')+'">'+ceN(s.behind)+'<small style="font-size:12px;color:var(--gray)"> / '+ceN(s.coaches.length)+'</small></div><div class="l">مدربون لديهم فائتة</div></div>'
+    +'</div>';
+  var tabs=[['week','شبكة الأسبوع','cal'],['sessions','الحصص','list'],['coaches','المدربون','whistle'],['groups','المجموعات','users'],['tasks','المهام','bell']];
+  h+='<div class="ce2-tabs">'+tabs.map(function(x){var n=x[0]==='tasks'?s.alerts.length:(x[0]==='sessions'?s.list.filter(function(e){return e.status!=='cancel';}).length:(x[0]==='coaches'?s.coaches.length:0));return '<button class="ce2-tab'+(TF.tab===x[0]?' on':'')+'" onclick="TF.tab=\''+x[0]+'\';rADTFollow()">'+ic(x[2],13)+' '+x[1]+(n?' <b style="opacity:.75">'+ceN(n)+'</b>':'')+'</button>';}).join('')+'</div>';
+  if(TF.tab==='week')h+=tfWeekHTML(s,R);
+  else if(TF.tab==='sessions')h+=tfSessionsHTML(s);
+  else if(TF.tab==='coaches')h+=tfCoachesHTML(s,R);
+  else if(TF.tab==='groups')h+=tfGroupsHTML(s,R);
+  else h+=tfTasksHTML(s);
+  el.innerHTML=h;hydrateIcons(el);
+}
+function tfWeekHTML(s,R){
+  var bn=s.bn,ws=tfWeekStart(tfDate()),list=(TF.range==='week')?s.list:tfPlanned(bn,ws,agAdd(ws,6));
+  var prs=tdPeriods(bn).slice().sort(function(a,b){return tpMin(a.t1)-tpMin(b.t1);});
+  var byCell={};list.forEach(function(e){var pid=e.pr?e.pr.id:'_';var k=pid+'|'+e.date;(byCell[k]=byCell[k]||[]).push(e);});
+  if(list.some(function(e){return !e.pr;}))prs.push({id:'_',name:'بلا فترة',t1:''});
+  var today=tfToday();
+  var h='<div class="tf-note">'+ic('info',12)+' الأسبوع من السبت — كل خلية: حصص المجموعات في تلك الفترة واليوم. '+ic('check',11)+' محضَّرة (مع الحضور) • '+ic('x',11)+' فائتة • '+ic('clock',11)+' قادمة. اضغط على الحصة لعرض التفاصيل.</div>';
+  h+='<div class="at-wrap tf-week"><table class="at"><thead><tr><th>الفترة</th>'+TF_DAYS.map(function(d,i){var iso=agAdd(ws,i);return '<th class="'+(iso===today?'tf-today':'')+'">'+d[1]+'<small>'+esc(calD(iso+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'short'}))+'</small></th>';}).join('')+'</tr></thead><tbody>';
+  if(!prs.length)h+='<tr><td colspan="7">'+emptyBox('clock','لا فترات في هذا الفرع','اضبط الفترات من إدارة الفرع')+'</td></tr>';
+  prs.forEach(function(pr){
+    h+='<tr><td style="font-weight:700;white-space:nowrap">'+esc(pr.name||'')+(pr.t1?'<small style="display:block;color:var(--gray)"><bdi class="ltr">'+esc(tdPeriodTime(pr))+'</bdi></small>':'')+'</td>';
+    TF_DAYS.forEach(function(d,i){
+      var iso=agAdd(ws,i),cell=byCell[pr.id+'|'+iso]||[];
+      h+='<td class="tf-cell'+(iso===today?' tf-today':'')+'">'+(cell.length?cell.map(function(e){return tfChipHTML(e);}).join(''):'<span class="tf-empty">—</span>')+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+function tfChipHTML(e){
+  var att=e.att&&e.att.total?ceN(Math.round(e.att.present*100/e.att.total))+'%':'';
+  return '<button type="button" class="tf-chip '+e.status+'" onclick="tfSessOpen(\''+esc(e.key)+'\')" title="'+esc(TF_ST[e.status]||'')+'">'+tfStatusIc(e.status)+' <span>'+esc(e.title)+'</span>'+(att?'<b>'+att+'</b>':'')+'</button>';
+}
+function tfSessionsHTML(s){
+  var list=s.list.filter(function(e){return e.status!=='cancel';});
+  if(!list.length)return emptyBox('cal','لا حصص مخططة في هذا المدى','تأكد من فترات الفرع وأيام المجموعات');
+  var h='<div class="at-wrap"><table class="at"><thead><tr><th>التاريخ</th><th>الوقت</th><th>الحصة</th><th>الملعب</th><th>المدرب</th><th>اللاعبون</th><th>الحالة</th><th>الحضور</th><th></th></tr></thead><tbody>';
+  list.forEach(function(e){
+    var cos=e.coachIds.map(function(id){var c=tdCoach(id);return c?c.name:'';}).filter(Boolean).join('، ');
+    var att=e.att&&e.att.total?ceN(e.att.present)+' / '+ceN(e.att.total)+' ('+ceN(Math.round(e.att.present*100/e.att.total))+'%)':'—';
+    h+='<tr><td style="white-space:nowrap">'+esc(calD(e.date+'T12:00:00').toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'}))+'</td><td><bdi class="ltr">'+esc(e.t1||'—')+(e.t2?' - '+esc(e.t2):'')+'</bdi></td><td style="font-weight:700">'+esc(e.title)+'</td><td>'+esc(e.pitch||'—')+'</td><td>'+(cos||'<span style="color:var(--red)">بلا مدرب</span>')+'</td><td>'+ceN(e.n)+'</td><td><span class="tf-st '+e.status+'">'+tfStatusIc(e.status)+' '+esc(TF_ST[e.status])+'</span></td><td>'+att+'</td><td><button class="ab" style="background:var(--bg);color:var(--accent)" onclick="tfSessOpen(\''+esc(e.key)+'\')">'+ic('eye',11)+'</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+function tfCoachesHTML(s,R){
+  var t=TDX(),bn=s.bn;
+  if(!s.coaches.length)return emptyBox('whistle','لا مدربون في هذا الفرع','أضف المدربين من إدارة الفرع');
+  var rows=s.coaches.map(function(c){
+    var st=s.cstat[c.id]||{planned:0,done:0,missed:0};
+    var gs=(t.groups||[]).filter(function(gg){return gg.branch===bn&&tdGroupCoachId(gg.id)===c.id;});
+    var gids=gs.map(function(x){return x.id;});
+    var mine=s.list.filter(function(e){return e.coachIds.indexOf(c.id)>-1;});
+    var pres=0,tot=0;mine.forEach(function(e){if(e.att){pres+=e.att.present;tot+=e.att.total;}});
+    var last='';tdSessLog().forEach(function(x){if(gids.indexOf(x.groupId)>-1&&x.date>last)last=x.date;});
+    var stale=gs.filter(function(gg){return sqGroupUpdInfo(gg.id).cls!=='ok';}).length;
+    return {c:c,st:st,gs:gs,att:tot?Math.round(pres*100/tot):null,last:last,stale:stale};
+  }).sort(function(a,b){return b.st.missed-a.st.missed||a.c.name.localeCompare(b.c.name,'ar');});
+  var h='<div class="at-wrap"><table class="at"><thead><tr><th>المدرب</th><th>مجموعاته</th><th>حصصه (منجز / مخطط)</th><th>فائتة</th><th>الحضور</th><th>آخر تحضير</th><th>مجموعات لم تُحدَّث</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var pct=r.st.planned?Math.round(r.st.done*100/(r.st.done+r.st.missed||1)):null;
+    h+='<tr><td style="font-weight:700;white-space:nowrap">'+sqAv(r.c,28)+' '+esc(r.c.name)+'</td><td>'+(r.gs.length?r.gs.map(function(gg){return '<span class="cat-pill" style="cursor:default">'+esc(gg.cat||gg.name)+'</span>';}).join(' '):'<span style="color:var(--gray)">—</span>')+'</td>'
+      +'<td><b style="color:'+tfColor(r.st.planned?pct:null)+'">'+ceN(r.st.done)+'</b> / '+ceN(r.st.planned)+'</td><td>'+(r.st.missed?'<b style="color:var(--red)">'+ceN(r.st.missed)+'</b>':'0')+'</td>'
+      +'<td style="color:'+tfColor(r.att)+'">'+(r.att==null?'—':ceN(r.att)+'%')+'</td><td>'+(r.last?esc(sqAgo(r.last))+'<small style="display:block;color:var(--gray)">'+esc(r.last)+'</small>':'<span style="color:var(--red)">لم يحضّر بعد</span>')+'</td><td>'+(r.stale?'<b style="color:var(--amber)">'+ceN(r.stale)+'</b>':'0')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+function tfGroupsHTML(s,R){
+  var t=TDX(),bn=s.bn;
+  var gs=(t.groups||[]).filter(function(gg){return gg.branch===bn;});
+  if(!gs.length)return emptyBox('users','لا مجموعات في هذا الفرع','');
+  var pc={};(t.players||[]).forEach(function(p){if(p.groupId&&(p.status||'active')!=='left'&&tdRosOn(p))pc[p.groupId]=(pc[p.groupId]||0)+1;});
+  var rows=gs.map(function(gg){
+    var mine=s.list.filter(function(e){return e.gids.indexOf(gg.id)>-1&&e.status!=='cancel';});
+    var done=mine.filter(function(e){return e.status==='done';}).length,missed=mine.filter(function(e){return e.status==='missed';}).length;
+    var pres=0,tot=0;mine.forEach(function(e){var s2=tdSessionFind(gg.id,e.date);if(s2&&s2.rows){var st=fmStats(s2.rows);pres+=st.present;tot+=st.total;}});
+    var cid=tdGroupCoachId(gg.id),c=cid?tdCoach(cid):null,ui=sqGroupUpdInfo(gg.id),pr=gg.periodId?tdPeriod(gg.periodId):null;
+    var plans=(t.plans||[]).filter(function(p){return p.groupId===gg.id&&p.date&&p.date>=R.from&&p.date<=R.to;}).length;
+    var lastEv='';(t.evals||[]).forEach(function(e){var p=tdPlayer(e.pid);if(p&&p.groupId===gg.id&&(e.period||'')>lastEv)lastEv=e.period||'';});
+    return {gg:gg,n:pc[gg.id]||0,planned:mine.length,done:done,missed:missed,att:tot?Math.round(pres*100/tot):null,c:c,ui:ui,pr:pr,plans:plans,lastEv:lastEv};
+  }).sort(function(a,b){return (b.n?1:0)-(a.n?1:0)||b.missed-a.missed||(a.gg.cat||a.gg.name).localeCompare(b.gg.cat||b.gg.name,'ar');});
+  var h='<div class="at-wrap"><table class="at"><thead><tr><th>المجموعة</th><th>الفترة / الأيام</th><th>المدرب</th><th>مستمرون</th><th>حصص (منجز / مخطط)</th><th>الحضور</th><th>آخر تحديث للمجموعة</th><th>خطط فنية</th><th>آخر تقييم</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var gg=r.gg,days=gg.days||(r.pr&&r.pr.days)||'';
+    h+='<tr'+(r.n?'':' style="opacity:.55"')+'><td style="font-weight:700">'+esc(gg.cat||gg.name)+(gg.cat&&gg.name&&gg.name!==gg.cat?'<small style="display:block;color:var(--gray)">'+esc(gg.name)+'</small>':'')+'</td>'
+      +'<td>'+(r.pr?esc(r.pr.name)+(r.pr.t1?' <bdi class="ltr">'+esc(tdPeriodTime(r.pr))+'</bdi>':''):'<span style="color:var(--red)">بلا فترة</span>')+(days?'<small style="display:block;color:var(--gray)">'+esc(TDDAYS[days]||days)+'</small>':(r.pr?'<small style="display:block;color:var(--red)">بلا أيام</small>':''))+'</td>'
+      +'<td>'+(r.c?esc(r.c.name):(r.n?'<span style="color:var(--red)">بلا مدرب</span>':'—'))+'</td><td>'+ceN(r.n)+'</td>'
+      +'<td><b>'+ceN(r.done)+'</b> / '+ceN(r.planned)+(r.missed?' <i class="tf-miss">'+ceN(r.missed)+' فائتة</i>':'')+'</td>'
+      +'<td style="color:'+tfColor(r.att)+'">'+(r.att==null?'—':ceN(r.att)+'%')+'</td>'
+      +'<td><span class="sq-pill '+(r.ui.cls==='ok'?'ok':(r.ui.cls==='warn'?'chg':'off'))+'">'+esc(r.ui.lbl)+'</span></td>'
+      +'<td>'+(r.plans?ceN(r.plans):'<span style="color:var(--gray)">—</span>')+'</td><td>'+(r.lastEv?esc(r.lastEv):'—')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+function tfTasksHTML(s){
+  var h='';
+  var missed=s.list.filter(function(e){return e.status==='missed';});
+  if(missed.length){
+    h+=tdSubHead('حصص فائتة','<span class="pg-chip" style="color:var(--red)">'+ceN(missed.length)+'</span>');
+    h+='<div class="tf-tasks">'+missed.map(function(e){var cos=e.coachIds.map(function(id){var c=tdCoach(id);return c?c.name:'';}).filter(Boolean).join('، ');return '<div class="tf-task err">'+ic('x',14)+'<div><b>'+esc(e.title)+' — '+esc(calD(e.date+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'short'}))+(e.t1?' <bdi class="ltr">'+esc(e.t1)+'</bdi>':'')+'</b><small>'+(cos?'المدرب: '+esc(cos):'بلا مدرب')+' • '+ceN(e.n)+' لاعب • لم تُحضَّر في وضع الملعب</small></div><button class="btn btn-o btn-sm" onclick="tfSessOpen(\''+esc(e.key)+'\')">'+ic('eye',11)+' التفاصيل</button></div>';}).join('')+'</div>';
+  }
+  if(!s.alerts.length&&!missed.length)return emptyBox('check','لا مهام عالقة في هذا الفرع','كل الحصص المستحقة محضَّرة وكل المجموعات مكتملة');
+  if(s.alerts.length){
+    h+=tdSubHead('ما يحتاج تدخلاً','<span class="pg-chip">'+ceN(s.alerts.length)+'</span>');
+    h+='<div class="tf-tasks">'+s.alerts.map(function(a){return '<div class="tf-task '+a.sev+'">'+ic(a.sev==='err'?'info':(a.sev==='warn'?'clock':'info'),14)+'<div><b>'+esc(a.txt)+'</b>'+(a.sub?'<small>'+esc(a.sub)+'</small>':'')+'</div><button class="btn btn-o btn-sm" onclick="'+a.go+'">'+ic('chev-l',11)+' '+esc(a.act)+'</button></div>';}).join('')+'</div>';
+  }
+  return h;
+}
+/* ===== تفاصيل حصة ===== */
+function tfSessOpen(key){
+  var R=tfRange(),bn=TF.branch;if(!bn)return;
+  var ws=tfWeekStart(tfDate());
+  var list=tfPlanned(bn,R.from<ws?R.from:ws,R.to>agAdd(ws,6)?R.to:agAdd(ws,6));
+  var e=list.find(function(x){return x.key===key;});if(!e)return;
+  var cos=e.coachIds.map(function(id){var c=tdCoach(id);return c?c.name:'';}).filter(Boolean).join('، ');
+  var h='<div class="tf-sess-hd"><span class="tf-st '+e.status+'">'+tfStatusIc(e.status)+' '+esc(TF_ST[e.status])+'</span><div><b>'+esc(e.title)+'</b><small>'+esc(calD(e.date+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))+(e.t1?' • <bdi class="ltr">'+esc(e.t1)+(e.t2?' - '+esc(e.t2):'')+'</bdi>':'')+(e.pitch?' • '+esc(e.pitch):'')+'</small><small>'+(cos?'المدرب: '+esc(cos):'<span style="color:var(--red)">بلا مدرب</span>')+' • '+ceN(e.n)+' لاعباً مستمراً</small></div></div>';
+  if(e.note)h+='<div class="ce2-note" style="margin:.6rem 0">'+ic('info',12)+'<div>'+esc(e.note)+'</div></div>';
+  var sessions=e.gids.map(function(id){return tdSessionFind(id,e.date);}).filter(Boolean);
+  if(sessions.length){
+    var who=sessions[0].by||'',at=sessions[0].editedAt||sessions[0].at;
+    h+='<div class="tf-note">'+ic('check',12)+' حُضّرت بواسطة <b>'+esc(who||'—')+'</b>'+(at?' — '+esc(new Date(at).toLocaleString(locale(),{dateStyle:'short',timeStyle:'short'})):'')+'</div>';
+    sessions.forEach(function(s){
+      var gg=tdGroup(s.groupId),st=fmStats(s.rows||{});
+      h+='<div class="rform" style="margin-top:.7rem;padding:1rem">';
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem"><b>'+esc(gg?(gg.cat||gg.name):'')+'</b><small style="color:var(--gray)">حاضر '+ceN(st.present)+' • غائب '+ceN(st.absent)+' • معذور '+ceN(st.excused||0)+(st.late?' • متأخر '+ceN(st.late):'')+'</small></div>';
+      var rows=Object.keys(s.rows||{}).map(function(pid){var p=tdPlayer(pid);return {n:p?p.name:pid,v:s.rows[pid]};}).sort(function(a,b){return a.n.localeCompare(b.n,'ar');});
+      var lbl={p:['حاضر','#16a34a'],l:['متأخر','#d97706'],a:['غائب','#DD1D45'],e:['معذور','#64748b']};
+      h+='<div class="tf-att">'+rows.map(function(r){var x=lbl[r.v]||['—','var(--gray)'];return '<span class="tf-att-p" style="--c:'+x[1]+'">'+esc(r.n)+'<small>'+x[0]+'</small></span>';}).join('')+'</div>';
+      var notes=(s.notes||[]).filter(function(n){return n&&(n.txt||n.text);});
+      if(notes.length)h+='<div style="margin-top:.6rem"><b style="font-size:12px">ملاحظات المدرب</b>'+notes.map(function(n){return '<div class="tf-note" style="margin-top:.3rem">'+esc(n.txt||n.text)+'</div>';}).join('')+'</div>';
+      h+='</div>';
+    });
+  }else if(e.status==='missed'){
+    h+='<div class="ce2-note warn" style="margin-top:.6rem">'+ic('info',12)+'<div>مضى وقت الحصة ولم تُحضَّر في «وضع الملعب». لا يُحتسب حضور ولا تُخصم حصص من اشتراكات اللاعبين.</div></div>';
+  }else{
+    h+='<div class="ce2-note" style="margin-top:.6rem">'+ic('clock',12)+'<div>لم يحن وقتها بعد — سيحضّرها المدرب من «وضع الملعب» في وقتها.</div></div>';
+  }
+  var plan=(TDX().plans||[]).find(function(p){return e.gids.indexOf(p.groupId)>-1&&p.date===e.date;});
+  if(plan)h+='<div class="tf-note" style="margin-top:.6rem">'+ic('doc',12)+' خطة فنية لهذا اليوم: <b>'+esc(plan.title||'تمرين')+'</b></div>';
+  fpgHTML('تفاصيل الحصة','whistle',bn,h,null);
+}
+/* ===== التصدير والطباعة ===== */
+function tfCSV(bn){
+  var R=tfRange(),rows=[],head;
+  if(bn){
+    head=['التاريخ','الوقت','الحصة','الملعب','المدرب','اللاعبون','الحالة','حاضر','إجمالي'];
+    tfPlanned(bn,R.from,R.to).forEach(function(e){if(e.status==='cancel')return;var cos=e.coachIds.map(function(id){var c=tdCoach(id);return c?c.name:'';}).filter(Boolean).join('، ');rows.push([e.date,e.t1||'',e.title,e.pitch||'',cos||'بلا مدرب',e.n,TF_ST[e.status]||e.status,e.att?e.att.present:'',e.att?e.att.total:'']);});
+  }else{
+    head=['الفرع','المدينة','اللاعبون','المدربون','حصص مخططة','منجزة','فائتة','قادمة','الحضور %','مدربون لديهم فائتة','مجموعات بلا مدرب'];
+    (TDX().branches||[]).forEach(function(b){var s=tfBranchStat(b.name,R);rows.push([b.name,b.city||'',s.players,s.coaches.length,s.sum.planned,s.sum.done,s.sum.missed,s.sum.sched+s.sum.live,s.sum.attPct==null?'':s.sum.attPct,s.behind,s.alerts.filter(function(a){return a.k==='nocoach';}).reduce(function(x,a){return x+a.n;},0)]);});
+  }
+  var lines=[head].concat(rows).map(function(r){return r.map(function(c){return csvCell(c);}).join(',');});
+  var blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=('متابعة فنية '+(bn||'الفروع')+' '+R.from+'_'+R.to).replace(/[\\/:*?"<>|]/g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+function tfPrint(){
+  var today=tfToday(),R={from:today,to:today};
+  var rows=(TDX().branches||[]).map(function(b){return tfBranchStat(b.name,R);}).sort(function(a,b){return a.bn.localeCompare(b.bn,'ar');});
+  var tot=rows.reduce(function(o,s){o.p+=s.sum.planned;o.d+=s.sum.done;o.m+=s.sum.missed;return o;},{p:0,d:0,m:0});
+  var h='<h2>تقرير المتابعة الفنية اليومية — '+esc(calDayLabel(today))+'</h2>';
+  h+='<p class="cep-m">'+ceN(rows.length)+' فرع • '+ceN(tot.p)+' حصة مخططة • '+ceN(tot.d)+' محضَّرة • '+ceN(tot.m)+' فائتة</p>';
+  h+='<table><thead><tr><th>الفرع</th><th>مخططة</th><th>محضَّرة</th><th>فائتة</th><th>قادمة</th><th>الحضور</th><th>مجموعات بلا مدرب</th><th>ملاحظات</th></tr></thead><tbody>';
+  rows.forEach(function(s){
+    var miss=s.list.filter(function(e){return e.status==='missed';}).map(function(e){var cos=e.coachIds.map(function(id){var c=tdCoach(id);return c?c.name:'';}).filter(Boolean).join('، ');return e.title+(e.t1?' '+e.t1:'')+(cos?' ('+cos+')':'');}).join('؛ ');
+    var nc=s.alerts.filter(function(a){return a.k==='nocoach';}).reduce(function(x,a){return x+a.n;},0);
+    h+='<tr'+(s.sum.missed?' class="g"':'')+'><td>'+esc(s.bn)+'</td><td>'+ceN(s.sum.planned)+'</td><td>'+ceN(s.sum.done)+'</td><td>'+ceN(s.sum.missed)+'</td><td>'+ceN(s.sum.sched+s.sum.live)+'</td><td>'+(s.sum.attPct==null?'—':ceN(s.sum.attPct)+'%')+'</td><td>'+ceN(nc)+'</td><td style="font-size:11px">'+esc(miss||'—')+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  var w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة');return;}
+  w.document.write('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>المتابعة الفنية اليومية</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;padding:18px;max-width:1000px;margin:auto}h2{color:#181946;border-bottom:3px solid #181946;padding-bottom:6px}.cep-m{font-size:12px;color:#555}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:right}th{background:#eef}tr.g td{background:#fff3f3}@media print{body{padding:0}}</style></head><body>'+h+'<script>setTimeout(function(){window.print();},300);<\/script></body></html>');
+  w.document.close();
+}
+/* تحديث صامت كل دقيقة ما دامت الصفحة ظاهرة (حالة «جارية الآن» والفائتة تتغير مع الوقت) */
+setInterval(function(){try{var ad=g('AD');if(ad&&ad.style.display==='block'&&ADPAGE==='tfollow'&&document.visibilityState==='visible'&&!document.querySelector('#FPG.open,.modal.open,.mod.open')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))rADTFollow();}catch(e){}},60000);
+
 function sqExport(){
   var c=sqCoach();if(!c)return;
   var ps=sqPlayers(c);if(!ps.length){alert('لا يوجد لاعبون للتصدير');return;}
@@ -29967,7 +30390,7 @@ function navSaved(sys){
 }
 /* الإدارة والمتابعة — أقسام واضحة: التشغيل / الحسابات / الواجهة والإعدادات / السجلات */
 var ADSECTIONS=[
- {id:'ops',label:'التشغيل',ic:'pin',items:[['branches','الفروع','pin'],['compare','مقارنة الفروع','chart'],['players','اللاعبون','user'],['cal','التقويم الموسمي','cal']]},
+ {id:'ops',label:'التشغيل',ic:'pin',items:[['tfollow','متابعة فنية يومية','zap'],['branches','الفروع','pin'],['compare','مقارنة الفروع','chart'],['players','اللاعبون','user'],['cal','التقويم الموسمي','cal']]},
  {id:'acc',label:'الحسابات والصلاحيات',ic:'users',items:[['users','المستخدمون والصلاحيات','users'],['audit','تدقيق الصلاحيات','shield']]},
  {id:'ui',label:'الإعدادات',ic:'gear',items:[['settings','إعدادات الأنظمة','gear'],['ui','واجهة الأنظمة','list'],['wel','صفحة البدء','image']]},
  {id:'log',label:'التقارير والسجلات',ic:'doc',items:[['reports','التقارير والتصدير','table'],['health','سجل النشاط وصحة البيانات','shield'],['acad','مزامنة تطبيق الأكاديمية','zap']]}
@@ -30018,7 +30441,7 @@ function adP(pg){
   var el=g('adpg-'+pg);if(el)el.classList.add('on');
   document.querySelectorAll('#ad-links .nl,#ad-sbar-links .sb-l').forEach(function(b){
     b.classList.toggle('on',b.dataset.adpg===pg);});
-  var fn={branches:rADBranches,cal:rADCal,compare:rADCompare,players:rADPlayers,users:rADUsers,audit:rADAudit,wel:rADWel,reports:rADReports,health:rADHealth,settings:rADSettings,ui:rADUi,acad:rADAcad}[pg];
+  var fn={tfollow:rADTFollow,branches:rADBranches,cal:rADCal,compare:rADCompare,players:rADPlayers,users:rADUsers,audit:rADAudit,wel:rADWel,reports:rADReports,health:rADHealth,settings:rADSettings,ui:rADUi,acad:rADAcad}[pg];
   if(fn)fn();
   window.scrollTo({top:0});
 }
@@ -35067,7 +35490,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r53</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r54</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
