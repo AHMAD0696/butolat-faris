@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.06-r52">
+<meta name="build" content="2026.12.06-r53">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -4776,7 +4776,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r52</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r53</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -9983,7 +9983,9 @@ function tdMergeReportHTML(){
   h+='<div class="msg ok" id="mrg-ok">تم الدمج</div>';
   return h;
 }
-function tdMergePick(key,gid){TDMRG.keep[key]=gid;renderATab();}
+/* التوحيد صار في إعدادات الإدارة الفنية — يُعاد رسم الصفحة الظاهرة أياً كانت */
+function mrgRerender(){var td=g('TD');if(td&&td.style.display==='block'&&typeof rTDSettings==='function'){rTDSettings();return;}try{renderATab();}catch(e){}}
+function tdMergePick(key,gid){TDMRG.keep[key]=gid;mrgRerender();}
 function tdMergeRun(){
   askConfirm('سيتم دمج المجموعات في الفئات. خذ نسخة احتياطية أولاً. المتابعة؟',function(){
     var t=TDX(),sc=tdMergeScan(),moved=0,freed=[];
@@ -10005,7 +10007,7 @@ function tdMergeRun(){
     });
     t.merged=true;
     logA('دمج المجموعات في الفئات — نُقل '+moved+' لاعب'+(freed.length?' • فُكّ إسناد '+freed.length+' مدرب':''),'swap','#d97706');
-    sv();TDMRG.keep={};renderATab();fl('mrg-ok');
+    sv();TDMRG.keep={};mrgRerender();fl('mrg-ok');
     if(freed.length)setTimeout(function(){alert('فُكّ إسناد هؤلاء المدربين ويمكنك إعادة إسنادهم:\n\n'+freed.join('\n'));},400);
   });
 }
@@ -14254,7 +14256,7 @@ function rAdmin(){
   g('adm-content').style.display=ok?'block':'none';
   if(!ok)return;
   var tabs;
-  if(CU.role==='admin')tabs=[['regs','inbox','طلبات التسجيل'],['teams','trophy','الفرق المعتمدة'],['teaminfo','card','معلومات الفريق'],['stories','star','الستوريات'],['import','user-plus','استيراد دفعة'],['matches','cal','إضافة مباراة'],['results','chart','إدخال النتائج'],['users','users','المستخدمون'],['pending','clock','طلبات الانضمام'],['settings','edit','إعدادات البطولة'],['log','list','سجل النشاط']];
+  if(CU.role==='admin')tabs=[['regs','inbox','طلبات التسجيل'],['teams','trophy','الفرق المعتمدة'],['teaminfo','card','معلومات الفريق'],['stories','star','الستوريات'],['import','user-plus','استيراد دفعة'],['matches','cal','إضافة مباراة'],['results','chart','إدخال النتائج'],['pending','clock','طلبات الانضمام'],['settings','edit','إعدادات البطولة']];
   else if(CU.role==='organizer')tabs=[['matches','cal','إضافة مباراة'],['results','chart','إدخال النتائج']];
   else if(CU.role==='media')tabs=[['stories','star','الستوريات']];
   else tabs=[['mydash','trophy','أكاديميتي'],['teaminfo','card','معلومات الفريق']];
@@ -14269,6 +14271,8 @@ function rAdmin(){
     _sbh+=its.map(function(t){return '<button class="ani'+(t[0]===ATAB?' on':'')+'" onclick="aTab(\''+t[0]+'\')">'+ic(t[1],15)+' '+t[2]+'</button>';}).join('');
   });
   _sbh+=tabs.filter(function(t){return !_used[t[0]];}).map(function(t){return '<button class="ani'+(t[0]===ATAB?' on':'')+'" onclick="aTab(\''+t[0]+'\')">'+ic(t[1],15)+' '+t[2]+'</button>';}).join('');
+  /* المستخدمون والسجل والنسخ الاحتياطية: في الإدارة والمتابعة — رابط واحد بدل تكرار الصفحات */
+  if(CU.role==='admin')_sbh+='<div class="ani-g">الإدارة والمتابعة</div><button class="ani" onclick="appToAD(\'users\')">'+ic('users',15)+' المستخدمون</button><button class="ani" onclick="appToAD(\'health\')">'+ic('list',15)+' سجل النشاط والنسخ</button>';
   g('adm-sb').innerHTML=_sbh;
   renderATab();
 }
@@ -15744,27 +15748,14 @@ function delP(id){
 
 /* --- tournament settings --- */
 var MRGOPEN=false;
-function tdMergeToggle(){MRGOPEN=!MRGOPEN;renderATab();}
+function tdMergeToggle(){MRGOPEN=!MRGOPEN;mrgRerender();}
+/* إعدادات البطولة فقط — النسخ الاحتياطية وفحص الصور وصور القوالب وتوحيد المجموعات انتقلت إلى الإدارة والمتابعة والإدارة الفنية */
 function admSettingsHTML(){
   var h='';
-  var _bk=admBackupHTML();
-  if(_bk)h+=_bk+'<div style="height:1.8rem"></div>';
-  var _sto=admStorageHTML();
-  if(_sto)h+=_sto+'<div style="height:1.8rem"></div>';
-  if(CU.role==='admin'&&!(TDX().merged)){
-    var sc=tdMergeScan();
-    h+='<div class="mrg-fold'+(MRGOPEN?' on':'')+'">';
-    h+='<button class="mrg-fold-b" onclick="tdMergeToggle()">'+ic('swap',14)
-      +'<span>توحيد المجموعات تحت الفئات</span>'
-      +'<span class="mrg-badge">'+(sc.conflict.length?sc.conflict.length+' تحتاج قرارك':'لا تعارضات')+'</span>'
-      +ic('chevron',14)+'</button>';
-    if(MRGOPEN)h+='<div class="mrg-fold-c">'+tdMergeReportHTML()+'</div>';
-    h+='</div><div style="height:1.4rem"></div>';
-  }
-  var _pst=admPostersHTML();
-  if(_pst)h+=_pst+'<div style="height:1.6rem"></div>';
+  if(CU.role==='admin')h+='<div class="ce2-note" style="margin-bottom:1rem">'+ic('info',13)+'<div>النسخ الاحتياطية وسجل النشاط والمستخدمون وصور القوالب في <b>الإدارة والمتابعة</b>. <button class="btn btn-o btn-sm" style="margin-inline-start:.4rem" onclick="appToAD(\'settings\')">'+ic('gear',12)+' فتح الإدارة والمتابعة</button></div></div>';
   return h+_admSettingsHTML();
 }
+function appToAD(pg){try{g('APP').style.display='none';}catch(e){}ADPAGE=pg||'settings';if(typeof ADSET!=='undefined')ADSET.page='';enterAD();}
 function _admSettingsHTML(){
   var t=T();
   var h='<div class="sec-t" style="margin-bottom:.8rem"><div class="bar"></div><h2 style="font-size:14px">إعدادات البطولة — '+esc(t.name)+'</h2></div>';
@@ -24128,6 +24119,7 @@ var TDST_GL=[
   ['bank','بنك فارس','image','إتاحة بنك الأكاديمية للمدربين وأنواع التمارين'],
   ['stories','الستوريات','image','صور شاشة العرض في الرئيسية'],
   ['struct','مراجعة البنية','list','الحصص الناقصة: مدرب، أيام، وقت، ملعب'],
+  ['merge','توحيد المجموعات تحت الفئات','swap','دمج المجموعات القديمة في فئاتها — مرة واحدة'],
   ['audit','تدقيق الصلاحيات','shield','من يرى ماذا — المدربون والمشرفون'],
   ['links','ربط الفروع والفرق','swap','الفرع فريق في البطولات إلا الخارجية'],
   ['import','الاستيراد والمزامنة','refresh','من بطولات فارس إلى الإدارة الفنية']
@@ -24187,6 +24179,7 @@ function rTDSettings(){
       h+=tdStoriesSettingsHTML();
     }
     else if(TDST.gpage==='struct')h+=tdStructHTML();
+    else if(TDST.gpage==='merge'){MRGOPEN=true;h+='<div class="rform" style="max-width:860px">'+tdMergeReportHTML()+'</div>';}
     else if(TDST.gpage==='audit')h+=tdAuditHTML();
     else if(TDST.gpage==='links')h+=btPanelHTML();
     else if(TDST.gpage==='import')h+=tdImpHTML();
@@ -24215,9 +24208,11 @@ function rTDSettings(){
     (CU&&CU.role==='admin'?'<div class="pg-acts"><button class="btn btn-o btn-sm" onclick="tdToAD(\'settings\')">'+ic('gear',13)+' الإعدادات العامة</button></div>':''));
   var gaps=tdStructGaps().length,aud=ACL.audit().filter(function(r){var idle=r.auth.filter(function(b){return r.active.indexOf(b)<0;});return (r.link!=='مرتبط')||!r.auth.length||idle.length>0||(r.orphan&&r.orphan.length>0);}).length;
   var badges={branches:ceN(brs.length)+' فرع',eval:t.settings.evalPeriod||'شهري',autosess:agAutoOn('td')?'تلقائية':'يدوية',bank:bankOpenForCoaches()?'متاح للمدربين':'للمدير فقط',stories:ceN((t.stories||[]).length),struct:gaps?ceN(gaps)+' ناقصة':'مكتملة',audit:aud?ceN(aud)+' تنبيه':'سليم',links:ceN(brs.length),import:tdAutoOn()?'مزامنة تلقائية':'يدوي'};
-  var cards=TDST_GL.map(function(x){return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:badges[x[0]],warn:(x[0]==='struct'&&gaps)||(x[0]==='audit'&&aud)};});
+  var mrgN=0;try{if(!t.merged)mrgN=tdMergeScan().conflict.length;}catch(e){}
+  badges.merge=t.merged?'تم':(mrgN?ceN(mrgN)+' تحتاج قرارك':'لا تعارضات');
+  var cards=TDST_GL.filter(function(x){return x[0]!=='merge'||!t.merged;}).map(function(x){return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:badges[x[0]],warn:(x[0]==='struct'&&gaps)||(x[0]==='audit'&&aud)||(x[0]==='merge'&&mrgN)};});
   h+=tdSubHead('البنية والبيانات');
-  h+=stHubHTML(cards.filter(function(c){return ['branches','struct','links','import'].indexOf(c.id)>-1;}),'tdStGo');
+  h+=stHubHTML(cards.filter(function(c){return ['branches','struct','merge','links','import'].indexOf(c.id)>-1;}),'tdStGo');
   h+=tdSubHead('العمل الفني');
   h+=stHubHTML(cards.filter(function(c){return ['eval','autosess','bank','stories'].indexOf(c.id)>-1;}),'tdStGo');
   h+=tdSubHead('الصلاحيات');
@@ -31044,6 +31039,7 @@ function rADHealth(){
   }catch(e){}
   h+=faServerHTML();
   h+=bkHTML();
+  try{var _sto=admStorageHTML();if(_sto)h+='<div class="ad-wrap">'+_sto+'</div><div style="height:1.2rem"></div>';}catch(e){}
   h+=lrHTML();
   h+=plSyncHTML();
   h+=tdBackfillHTML();
@@ -35071,7 +35067,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r52</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r53</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
