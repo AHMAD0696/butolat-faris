@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.06-r51">
+<meta name="build" content="2026.12.06-r52">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -1230,6 +1230,8 @@ html[data-theme="dark"] .wtab.on{background:var(--red);border-color:var(--red);c
 .ani{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;padding:10px 12px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--txt);text-align:start;white-space:nowrap}
 .ani svg{color:var(--gray)}
 .ani:hover{background:var(--bg)}
+.ani-g{font-size:10.5px;font-weight:700;color:var(--gray);padding:10px 12px 3px;letter-spacing:.2px}
+.ani-g:first-child{padding-top:4px}
 .ani.on{background:var(--navy);color:#fff}
 .ani.on svg{color:var(--red)}
 .adm-c{background:var(--sur);border-radius:var(--r);border:1px solid var(--brd);box-shadow:var(--sh);padding:1.4rem;min-height:400px;overflow:hidden}
@@ -4774,7 +4776,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r51</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.06-r52</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -14257,7 +14259,17 @@ function rAdmin(){
   else if(CU.role==='media')tabs=[['stories','star','الستوريات']];
   else tabs=[['mydash','trophy','أكاديميتي'],['teaminfo','card','معلومات الفريق']];
   if(tabs.map(function(t){return t[0];}).indexOf(ATAB)<0)ATAB=tabs[0][0];
-  g('adm-sb').innerHTML=tabs.map(function(t){return '<button class="ani'+(t[0]===ATAB?' on':'')+'" onclick="aTab(\''+t[0]+'\')">'+ic(t[1],15)+' '+t[2]+'</button>';}).join('');
+  /* تبويبات الإدارة في مجموعات واضحة بدل قائمة واحدة طويلة */
+  var ADM_GROUPS=[['التسجيل والفرق',['regs','teams','teaminfo','import','pending','mydash']],['المباريات',['matches','results']],['المحتوى',['stories']],['النظام',['users','settings','log']]];
+  var _sbh='',_used={};
+  ADM_GROUPS.forEach(function(gp){
+    var its=tabs.filter(function(t){return gp[1].indexOf(t[0])>-1;});if(!its.length)return;
+    its.forEach(function(t){_used[t[0]]=1;});
+    if(tabs.length>4)_sbh+='<div class="ani-g">'+gp[0]+'</div>';
+    _sbh+=its.map(function(t){return '<button class="ani'+(t[0]===ATAB?' on':'')+'" onclick="aTab(\''+t[0]+'\')">'+ic(t[1],15)+' '+t[2]+'</button>';}).join('');
+  });
+  _sbh+=tabs.filter(function(t){return !_used[t[0]];}).map(function(t){return '<button class="ani'+(t[0]===ATAB?' on':'')+'" onclick="aTab(\''+t[0]+'\')">'+ic(t[1],15)+' '+t[2]+'</button>';}).join('');
+  g('adm-sb').innerHTML=_sbh;
   renderATab();
 }
 function aTab(t){ATAB=t;TIVIEW='';rAdmin();}
@@ -17522,7 +17534,7 @@ function tdEvalBars(ev){
    الفرع وحده (لاعبوه ومدربوه وفئاته وحصصه وتقييماته). صاحب الفرع الواحد يدخل
    مباشرة، وصاحب الفرعين يختار، ومدير النظام يرى كل الفروع ويختار واحداً.
 ========================================================================== */
-var TDACT='';
+var TDACT='',TD_AFTER_PICK='';   /* صفحة تُفتح بعد اختيار الفرع (مثل القدوم من الإدارة والمتابعة إلى الإعدادات) */
 function tdActBranch(){return TDACT||'';}
 function tdMyBranches(){try{return ACL.branches0?ACL.branches0():ACL.branches();}catch(e){return [];}}
 function tdActLabel(){return TDACT||'كل الفروع';}
@@ -17601,7 +17613,8 @@ function tdPickBranch(bn){
   if(TDCATF){var _c=tdCat(TDCATF);if(!_c||_c.branch!==bn){TDCATF='';try{sessionStorage.removeItem('fa_tdcat');}catch(e){}}}
   document.body.classList.remove('td-pick');
   tdApplyHead();
-  buildTDNav();tdP(tdRole()==='player'?'journey':'home');
+  var _after=(typeof TD_AFTER_PICK!=='undefined'&&TD_AFTER_PICK)||'';TD_AFTER_PICK='';
+  buildTDNav();tdP(tdRole()==='player'?'journey':(_after||'home'));
   logA('دخول الإدارة الفنية — '+bn,'whistle','#1565c0',true);
 }
 function tdSwitchBranch(){
@@ -24083,8 +24096,36 @@ function tdImpPrev(){
   else h+='<button class="btn btn-r" onclick="tdImpRun(\''+jq(tid)+'\')">'+ic('swap',13)+' استيراد الآن</button>';
   el.innerHTML=h;hydrateIcons(el);
 }
+/* ===== مركز الإعدادات الموحّد: بطاقات متماثلة في كل نظام =====
+   كل بطاقة: [المعرّف، العنوان، الأيقونة، الوصف] + شارة حالة اختيارية — والضغط يفتح صفحتها بزر رجوع */
+function stHubHTML(cards,go){
+  return '<div class="tdst-gl">'+cards.map(function(x){
+    var warn=!!x.warn;
+    return '<button class="tdst-gc'+(warn?' warn':'')+(x.link?' link':'')+'" onclick="'+(x.go||(go+'(\''+x.id+'\')'))+'"><span class="tdst-gi">'+ic(x.ic,18)+'</span><span class="tdst-gt">'+esc(x.label)+(x.link?' <small style="font-weight:500;color:var(--gray)">↗</small>':'')+'</span><span class="tdst-gs">'+esc(x.desc||'')+'</span>'+(x.badge!=null&&x.badge!==''?'<span class="badge '+(warn?'pending':'')+'" style="'+(warn?'':'background:var(--bg);color:var(--txt)')+'">'+esc(String(x.badge))+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
+function stBack(go,label){return '<button class="btn btn-g btn-sm" onclick="'+go+'" style="margin-bottom:1rem">'+ic('chev-r',12)+' '+esc(label||'الإعدادات')+'</button>';}
+/* مفتاح تشغيل/إيقاف موحّد */
+function stSwitch(id,on,title,sub){return '<label class="ntsw'+(on?' on':'')+'" style="margin-bottom:.6rem"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+' onchange="this.closest(\'.ntsw\').classList.toggle(\'on\',this.checked)"><span class="ntsw-dot"></span><span class="ntsw-tx"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></label>';}
+/* الحصص التلقائية في التقويم — إعداد كل نظام في صفحته */
+function stAutoSessHTML(ctx,id){
+  var on=agAutoOn(ctx);
+  var h='<div class="rform" style="max-width:640px"><div class="ce2-note" style="margin-bottom:.8rem">'+ic('info',13)+'<div><b>يدوية:</b> التقويم فارغ، والمدرب يضيف تمارينه بنفسه من «إضافة نشاط ← إضافة تمرين». <b>تلقائية:</b> تُولَّد حصة لكل فئة من '+(ctx==='nt'?'الجدول الأسبوعي':'جدول الفترات')+' في أيامها. التبديل لا يحذف شيئاً أُضيف يدوياً.</div></div>';
+  h+=stSwitch(id,on,ctx==='nt'?'منتخب فارس — حصص تلقائية من الجدول الأسبوعي':'الإدارة الفنية — حصص تلقائية من جدول الفترات','مطفأة = التمارين تُضاف يدوياً في التقويم');
+  h+='<button class="btn btn-r" style="width:100%;margin-top:.4rem" onclick="stSaveAutoSess(\''+ctx+'\',\''+id+'\')">'+ic('check',14)+' حفظ</button><div class="msg ok" id="'+id+'-ok">تم الحفظ</div></div>';
+  return h;
+}
+function stSaveAutoSess(ctx,id){
+  DB.settings=DB.settings||{};
+  var cur={td:agAutoOn('td'),nt:agAutoOn('nt')};cur[ctx]=!!(g(id)&&g(id).checked);DB.settings.autoSess=cur;
+  logA('التمارين في التقويم: '+(ctx==='nt'?'المنتخب ':'الإدارة الفنية ')+(cur[ctx]?'تلقائية':'يدوية'),'clock','#1565c0');
+  sv();fl(id+'-ok');
+}
 var TDST_GL=[
-  ['eval','دورية التقييم','clock','كل كم شهر يُقيَّم اللاعبون'],
+  ['branches','الفروع','pin','الموظفون والمدربون والمشاركات لكل فرع — والملاعب والفترات من الإدارة والمتابعة'],
+  ['eval','تقييم اللاعبين','star','دورية التقييم وقائمة الأهداف الجاهزة'],
+  ['autosess','التمارين في التقويم','cal','حصص تلقائية من جدول الفترات أو يدوية'],
+  ['bank','بنك فارس','image','إتاحة بنك الأكاديمية للمدربين وأنواع التمارين'],
   ['stories','الستوريات','image','صور شاشة العرض في الرئيسية'],
   ['struct','مراجعة البنية','list','الحصص الناقصة: مدرب، أيام، وقت، ملعب'],
   ['audit','تدقيق الصلاحيات','shield','من يرى ماذا — المدربون والمشرفون'],
@@ -24094,8 +24135,8 @@ var TDST_GL=[
 function tdStGo(k){TDST.gpage=k;ADBR.sel='';ADBR.add=false;ADBR.edit='';TDST.addStory=false;rTDSettings();window.scrollTo({top:0});}
 function tdStHome(){TDST.gpage='';TDST.addStory=false;if(FPG.open)fpgHide();rTDSettings();}
 /* تعديل فئة/حصة من أي صفحة → صفحة الفرع في الإعدادات */
-function tdEditCatGo(id){var c=tdCat(id);if(!c)return;ADBR.sel=c.branch;ADBR.tab='cats';ADBR.edit='cat:'+id;ADBR.add=false;TDST.gpage='';tdP('settings');}
-function tdEditGroupGo(id){var gg=tdGroup(id);if(!gg)return;ADBR.sel=gg.branch;ADBR.tab='slots';ADBR.edit='slot:'+id;ADBR.add=false;TDST.gpage='';tdP('settings');}
+function tdEditCatGo(id){var c=tdCat(id);if(!c)return;ADBR.sel=c.branch;ADBR.tab='cats';ADBR.edit='cat:'+id;ADBR.add=false;TDST.gpage='branches';tdP('settings');}
+function tdEditGroupGo(id){var gg=tdGroup(id);if(!gg)return;ADBR.sel=gg.branch;ADBR.tab='slots';ADBR.edit='slot:'+id;ADBR.add=false;TDST.gpage='branches';tdP('settings');}
 function rTDSettings(){
   var el=g('tdc-settings');
   if(tdRole()!=='admin'){el.innerHTML=emptyBox('shield','الإعدادات متاحة لمدير النظام فقط');return;}
@@ -24103,12 +24144,39 @@ function rTDSettings(){
   if(ADBR.sel&&!(t.branches||[]).some(function(b){return b.name===ADBR.sel;}))ADBR.sel='';
   /* صفحة فرع */
   if(ADBR.sel){adbDetail(el);return;}
-  /* صفحة من الإدارة العليا */
+  /* صفحة من بطاقات الإعدادات */
   if(TDST.gpage){
     var gl=TDST_GL.find(function(x){return x[0]===TDST.gpage;})||TDST_GL[0];
-    var h='<button class="btn btn-g btn-sm" onclick="tdStHome()" style="margin-bottom:1rem">'+ic('chev-r',12)+' الإعدادات</button>';
-    h+=tdHead(gl[2],gl[1],gl[3]);
-    if(TDST.gpage==='eval'){
+    var brs0=t.branches||[];
+    var h=stBack('tdStHome()');
+    h+=tdHead(gl[2],gl[1],gl[3],TDST.gpage==='branches'?'<div class="pg-acts"><span class="pg-chip">'+ceN(brs0.length)+' فرع</span><button class="btn btn-r btn-sm" onclick="adbNewOpen()">'+ic('plus',13)+' إضافة فرع</button></div>':'');
+    if(TDST.gpage==='branches'){
+      if(!brs0.length)h+=emptyBox('pin','لا توجد فروع بعد','اضغط «إضافة فرع» في أعلى الصفحة');
+      else{
+        h+='<div class="adb-grid">';
+        brs0.forEach(function(b){
+          var s=adbStats(b.name);
+          h+='<div class="adb-card" onclick="adbOpen(\''+jq(b.name)+'\',\'info\')">';
+          h+='<div class="adb-hd">'+(b.img?'<div class="adb-ic" style="overflow:hidden;padding:0"><img src="'+srcOK(b.img)+'" style="width:100%;height:100%;object-fit:cover"></div>':'<div class="adb-ic">'+ic('pin',17)+'</div>')
+            +'<div class="adb-nm">'+esc(b.name)+(b.city?'<div style="font-size:10.5px;font-weight:500;color:var(--gray)">'+esc(b.city)+'</div>':'')+'</div>'
+            +'<span class="pg-chip" style="margin-inline-start:auto">'+ceN(s.players)+' لاعب</span></div>';
+          var gp=[];if(!b.city)gp.push('مدينة');if(!s.pitches)gp.push('ملاعب');if(!s.periods)gp.push('فترات');if(!s.coaches)gp.push('مدربين');
+          if(gp.length)h+='<div class="adb-warn">'+ic('info',11)+' بلا '+gp.join(' و')+'</div>';
+          h+=adbCardIcons(b.name,s);
+          h+='</div>';
+        });
+        h+='</div>';
+      }
+    }
+    else if(TDST.gpage==='autosess')h+=stAutoSessHTML('td','tdst-auto');
+    else if(TDST.gpage==='bank'){
+      var _bo=bankOpenForCoaches();
+      h+='<div class="rform" style="max-width:640px"><div class="ce2-note" style="margin-bottom:.8rem">'+ic('info',13)+'<div><b>بنكي الخاص</b> يراه كل مدرب دائماً (تمارينه هو). <b>بنك فارس</b> (تمارين كل المدربين) مخفي عن المدربين حتى تفتحه من هنا — مدير النظام يراه دائماً.</div></div>';
+      h+=stSwitch('tdst-bank',_bo,'بنك فارس متاح للمدربين والمشرفين','مطفأ = يرى المدرب «بنكي الخاص» فقط');
+      h+='<button class="btn btn-r" style="width:100%;margin-top:.4rem" onclick="tdSaveBankOpen()">'+ic('check',14)+' حفظ</button><div class="msg ok" id="tdst-bank-ok">تم الحفظ</div>';
+      h+='<div style="margin-top:1.2rem;font-size:12px;font-weight:700">أنواع التمارين (خانة اختيارية في كل تمرين)</div><div class="xopts" style="margin-top:.5rem">'+(typeof BANK_KINDS!=='undefined'?BANK_KINDS:[]).map(function(k){return '<span class="xopt on" style="cursor:default">'+esc(k)+'</span>';}).join('')+'</div></div>';
+    }
+    else if(TDST.gpage==='eval'){
       h+='<div class="rform" style="max-width:640px">';
       h+='<div class="frow" style="grid-template-columns:1fr auto;align-items:end"><div class="fg" style="margin-bottom:0"><label>الدورية <small>(شهري، كل شهرين، ربع سنوي...)</small></label><input type="text" id="tdst-period" value="'+esc(t.settings.evalPeriod||'شهري')+'"></div><button class="btn btn-n btn-sm" onclick="tdSavePeriod()">حفظ</button></div>';
       h+='<div class="fg" style="margin-top:1rem"><label>قائمة الأهداف الشخصية الجاهزة <small>(هدف في كل سطر — يختار منها المدرب عند وضع أهداف اللاعب)</small></label><textarea id="tdst-goals" rows="8">'+esc(tdGoalsList().join('\n'))+'</textarea></div><button class="btn btn-n btn-sm" onclick="tdSaveGoalsList()">حفظ القائمة</button>';
@@ -24140,40 +24208,26 @@ function rTDSettings(){
     }else if(FPG.open)fpgHide();
     return;
   }
-  /* ===== الرئيسية: الفروع + الإدارة العليا ===== */
+  /* ===== الرئيسية: مركز الإعدادات — بطاقة لكل موضوع ===== */
   var brs=t.branches||[];
   var h='';
-  h+=tdHead('gear','الإعدادات','كل فرع وما تحته: الموظفون والمدربون والملاعب والفترات والفئات والحصص — وإعدادات الإدارة العليا',
-    '<div class="pg-acts"><span class="pg-chip">'+ceN(brs.length)+' فرع</span><button class="btn btn-r btn-sm" onclick="adbNewOpen()">'+ic('plus',13)+' إضافة فرع</button></div>');
-  /* الإدارة العليا */
+  h+=tdHead('gear','الإعدادات','إعدادات الإدارة الفنية — كل موضوع في بطاقته، والإعدادات العامة (الإتاحة والواجهة) في الإدارة والمتابعة',
+    (CU&&CU.role==='admin'?'<div class="pg-acts"><button class="btn btn-o btn-sm" onclick="tdToAD(\'settings\')">'+ic('gear',13)+' الإعدادات العامة</button></div>':''));
   var gaps=tdStructGaps().length,aud=ACL.audit().filter(function(r){var idle=r.auth.filter(function(b){return r.active.indexOf(b)<0;});return (r.link!=='مرتبط')||!r.auth.length||idle.length>0||(r.orphan&&r.orphan.length>0);}).length;
-  var badges={eval:t.settings.evalPeriod||'شهري',stories:ceN((t.stories||[]).length),struct:gaps?ceN(gaps)+' ناقصة':'مكتملة',audit:aud?ceN(aud)+' تنبيه':'سليم',links:ceN(brs.length),import:tdAutoOn()?'مزامنة تلقائية':'يدوي'};
-  h+=tdSubHead('الإدارة العليا');
-  h+='<div class="tdst-gl">'+TDST_GL.map(function(x){
-    var warn=(x[0]==='struct'&&gaps)||(x[0]==='audit'&&aud);
-    return '<button class="tdst-gc'+(warn?' warn':'')+'" onclick="tdStGo(\''+x[0]+'\')"><span class="tdst-gi">'+ic(x[2],18)+'</span><span class="tdst-gt">'+x[1]+'</span><span class="tdst-gs">'+x[3]+'</span><span class="badge '+(warn?'pending':'')+'" style="'+(warn?'':'background:var(--bg);color:var(--txt)')+'">'+esc(badges[x[0]])+'</span></button>';
-  }).join('')+'</div>';
-  /* الفروع */
-  h+=tdSubHead('الفروع','<span class="pg-chip">'+ceN(brs.length)+'</span>');
-  if(!brs.length)h+=emptyBox('pin','لا توجد فروع بعد','اضغط «إضافة فرع» في أعلى الصفحة');
-  else{
-    h+='<div class="adb-grid">';
-    brs.forEach(function(b){
-      var s=adbStats(b.name);
-      h+='<div class="adb-card" onclick="adbOpen(\''+jq(b.name)+'\',\'info\')">';
-      h+='<div class="adb-hd">'+(b.img?'<div class="adb-ic" style="overflow:hidden;padding:0"><img src="'+srcOK(b.img)+'" style="width:100%;height:100%;object-fit:cover"></div>':'<div class="adb-ic">'+ic('pin',17)+'</div>')
-        +'<div class="adb-nm">'+esc(b.name)+(b.city?'<div style="font-size:10.5px;font-weight:500;color:var(--gray)">'+esc(b.city)+'</div>':'')+'</div>'
-        +'<span class="pg-chip" style="margin-inline-start:auto">'+ceN(s.players)+' لاعب</span></div>';
-      var gp=[];if(!b.city)gp.push('مدينة');if(!s.pitches)gp.push('ملاعب');if(!s.periods)gp.push('فترات');if(!s.coaches)gp.push('مدربين');
-      if(gp.length)h+='<div class="adb-warn">'+ic('info',11)+' بلا '+gp.join(' و')+'</div>';
-      h+=adbCardIcons(b.name,s);
-      h+='</div>';
-    });
-    h+='</div>';
-  }
+  var badges={branches:ceN(brs.length)+' فرع',eval:t.settings.evalPeriod||'شهري',autosess:agAutoOn('td')?'تلقائية':'يدوية',bank:bankOpenForCoaches()?'متاح للمدربين':'للمدير فقط',stories:ceN((t.stories||[]).length),struct:gaps?ceN(gaps)+' ناقصة':'مكتملة',audit:aud?ceN(aud)+' تنبيه':'سليم',links:ceN(brs.length),import:tdAutoOn()?'مزامنة تلقائية':'يدوي'};
+  var cards=TDST_GL.map(function(x){return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:badges[x[0]],warn:(x[0]==='struct'&&gaps)||(x[0]==='audit'&&aud)};});
+  h+=tdSubHead('البنية والبيانات');
+  h+=stHubHTML(cards.filter(function(c){return ['branches','struct','links','import'].indexOf(c.id)>-1;}),'tdStGo');
+  h+=tdSubHead('العمل الفني');
+  h+=stHubHTML(cards.filter(function(c){return ['eval','autosess','bank','stories'].indexOf(c.id)>-1;}),'tdStGo');
+  h+=tdSubHead('الصلاحيات');
+  h+=stHubHTML(cards.filter(function(c){return c.id==='audit';}),'tdStGo');
   el.innerHTML=h;hydrateIcons(el);
   if(FPG.open&&!ADBR.add&&!ADBR.edit)fpgHide();
 }
+function tdSaveBankOpen(){var st=TDX().settings||(TDX().settings={});st.bankOpen=!!(g('tdst-bank')&&g('tdst-bank').checked);logA('بنك فارس: '+(st.bankOpen?'متاح للمدربين':'مخفي عن المدربين'),'image','#1565c0');sv();fl('tdst-bank-ok');}
+/* من إعدادات نظام إلى الإعدادات العامة في الإدارة والمتابعة */
+function tdToAD(pg){try{var td=g('TD');if(td)td.style.display='none';var nt=g('NT');if(nt)nt.style.display='none';var ce=g('CE');if(ce)ce.style.display='none';}catch(e){}ADPAGE=pg||'settings';if(typeof ADSET!=='undefined')ADSET.page='';enterAD();}
 /* تدقيق الصلاحيات — من يرى ماذا */
 function tdAuditHTML(){
   var h='<div class="rform" style="max-width:none">';
@@ -26832,15 +26886,39 @@ function ntRepAlerts(){
 }
 
 /* ================= الإعدادات ================= */
-var NTST={editSq:'',mode:'new'};
+var NTST={editSq:'',mode:'new',gpage:''};
+var NTST_GL=[
+  ['squads','فئات المواليد','crown','فئات المنتخب ومدرب كل فئة'],
+  ['staff','الطاقم','shield','الإداريون والمدربون وصلاحياتهم — صفحة مستقلة'],
+  ['nom','ترشيحات الإدارة الفنية','users','هل يستقبل هذا المنتخب المرشحين من الفروع'],
+  ['procs','إجراءات ملف اللاعب','list','قائمة الإجراءات التي يتابعها إداري المنتخب'],
+  ['autosess','التمارين في التقويم','cal','حصص تلقائية من الجدول الأسبوعي أو يدوية']
+];
+function ntStGo(k){if(k==='staff'){ntP('staff');return;}NTST.gpage=k;NTST.editSq='';rNTSettings();window.scrollTo({top:0});}
+function ntStHome(){NTST.gpage='';NTST.editSq='';rNTSettings();}
 function rNTSettings(){
   if(!(ntRole()==='admin'||ntRole()==='director')){g('ntc-settings').innerHTML=emptyBox('shield','الإعدادات متاحة لمدير النظام والمدير الفني فقط');return;}
   var n=NTX();
+  if(NTST.editSq&&!NTST.gpage)NTST.gpage='squads';
   var ed=NTST.editSq?ntSquad(NTST.editSq):null;
   var coaches=ntTeamStaff().filter(function(s){return s.role==='coach';});
-  var h=tdHead('gear','الإعدادات','فئات المواليد وطاقم المنتخب');
+  var h;
+  /* ===== مركز الإعدادات: بطاقة لكل موضوع ===== */
+  if(!NTST.gpage){
+    var _tm=ntTeam(),_nomOn=!!(_tm&&_tm.acceptsNom);
+    h=tdHead('gear','الإعدادات','إعدادات '+(ntTeamName()?esc(ntTeamName())+' — ':'')+'كل موضوع في بطاقته'+(CU&&CU.role==='admin'?'، والإعدادات العامة في الإدارة والمتابعة':''),
+      (CU&&CU.role==='admin'?'<div class="pg-acts"><button class="btn btn-o btn-sm" onclick="tdToAD(\'settings\')">'+ic('gear',13)+' الإعدادات العامة</button></div>':''));
+    var badges={squads:ceN(ntTeamSquads().length)+' فئة',staff:ceN(ntTeamStaff().length)+' عضو',nom:_nomOn?'يستقبل':'لا يستقبل',procs:ceN(ntProcs().length),autosess:agAutoOn('nt')?'تلقائية':'يدوية'};
+    var cards=NTST_GL.filter(function(x){return x[0]!=='staff'||ntCanStaff();}).map(function(x){return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:badges[x[0]],link:x[0]==='staff',warn:x[0]==='squads'&&!ntTeamSquads().length};});
+    h+=stHubHTML(cards,'ntStGo');
+    g('ntc-settings').innerHTML=h;hydrateIcons(g('ntc-settings'));return;
+  }
+  var gl=NTST_GL.find(function(x){return x[0]===NTST.gpage;})||NTST_GL[0];
+  h=stBack('ntStHome()')+tdHead(gl[2],gl[1],gl[3]);
+  if(NTST.gpage==='autosess'){h+=stAutoSessHTML('nt','ntst-auto');g('ntc-settings').innerHTML=h;hydrateIcons(g('ntc-settings'));return;}
+  if(NTST.gpage==='procs'){h+=ntProcSettingsHTML();g('ntc-settings').innerHTML=h;hydrateIcons(g('ntc-settings'));return;}
   /* استقبال الترشيحات من الإدارة الفنية */
-  if(tdRole()==='admin'||ntRole()==='admin'||ntRole()==='director'){
+  if(NTST.gpage==='nom'&&(tdRole()==='admin'||ntRole()==='admin'||ntRole()==='director')){
     var _t=ntTeam(),_on=!!(_t&&_t.acceptsNom);
     h+='<div class="rform" style="max-width:640px;margin-bottom:1.2rem">';
     h+='<div class="cw-t" style="margin-bottom:.6rem">'+ic('users',13)+' ترشيحات الإدارة الفنية</div>';
@@ -26852,8 +26930,8 @@ function rNTSettings(){
     if(_others.length)h+='<div class="ce-note" style="margin-top:.7rem">'+ic('info',13)+'<div>يستقبل الترشيحات حالياً: <b>'+esc(_others.join('، '))+'</b></div></div>';
     else h+='<div class="ce-note" style="margin-top:.7rem;border-color:rgba(217,119,6,.4)">'+ic('info',13)+'<div>لا يوجد منتخب يستقبل الترشيحات — لن يظهر أي مرشح في أي منتخب.</div></div>';
     h+='</div>';
+    g('ntc-settings').innerHTML=h;hydrateIcons(g('ntc-settings'));return;
   }
-  h+=ntProcSettingsHTML();
   /* الفئات */
   h+='<div class="rform" style="max-width:640px;margin-bottom:1.2rem">';
   h+='<div class="cw-t" style="margin-bottom:.6rem">'+ic('crown',13)+' فئات '+esc(ntTeamName())+' ('+ntTeamSquads().length+')'+(ed?' — تعديل «'+esc(ed.name)+'»':'')+'</div>';
@@ -26877,14 +26955,6 @@ function rNTSettings(){
     h+='</tbody></table></div>';
   }
   h+='</div>';
-  /* الطاقم انتقل لصفحته المستقلة */
-  if(ntCanStaff()){
-    h+='<div class="rform" style="max-width:640px">';
-    h+='<div class="cw-t" style="margin-bottom:.5rem">'+ic('shield',13)+' الطاقم</div>';
-    h+='<div style="font-size:12px;color:var(--gray);margin-bottom:.7rem">إدارة الطاقم وصلاحياتهم صارت في صفحة مستقلة.</div>';
-    h+='<button class="btn btn-o btn-sm" onclick="ntP(\'staff\')">'+ic('chevron',12)+' فتح صفحة الطاقم</button>';
-    h+='</div>';
-  }
   g('ntc-settings').innerHTML=h;
   var _yEl=g('ntst-year');
   if(_yEl)_yEl.onchange=function(){
@@ -29275,16 +29345,33 @@ function cePlanDel(id){
 }
 
 /* ==================== الإعدادات ==================== */
-var CESET='cycles';
+var CESET='';
+var CEST_GL=[
+  ['cycles','دورات التقييم','cal','دورات التقييم وفتحها وإغلاقها'],
+  ['qs','الأسئلة','doc','بنود تقييم المدرب ومحاوره'],
+  ['w','الأوزان','chart','وزن كل محور في الدرجة النهائية'],
+  ['sups','المشرفون','shield','من يقيّم ومن يعتمد'],
+  ['sel','اختيار المدربين','user-plus','نموذج الاختيار ومراحله'],
+  ['qr','باركود الفروع','card','رموز تقييم اللاعبين للمدربين']
+];
+function ceStGo(k){CESET=k;rCESettings();window.scrollTo({top:0});}
+function ceStHome(){CESET='';rCESettings();}
 function rCESettings(){
   var el=g('cec-settings');
   if(ceRole()!=='admin'){el.innerHTML=emptyBox('shield','الإعدادات لمدير النظام فقط');return;}
-  var tabs=[['cycles','دورات التقييم','cal'],['qs','الأسئلة','doc'],['w','الأوزان','chart'],
-            ['sups','المشرفون','shield'],['sel','اختيار المدربين','user-plus'],['qr','باركود الفروع','card']];
-  var h=ceHead('gear','الإعدادات','الدورات والأسئلة والأوزان والمشرفون');
-  h+='<div class="ce2-tabs">'+tabs.map(function(t){
-    return '<button class="ce2-tab'+(CESET===t[0]?' on':'')+'" onclick="CESET=\''+t[0]+'\';rCESettings()">'+ic(t[2],13)+' '+t[1]+'</button>';
-  }).join('')+'</div>';
+  var h;
+  if(!CESET){
+    h=ceHead('gear','الإعدادات','إعدادات مدربين فارس — كل موضوع في بطاقته، والإعدادات العامة في الإدارة والمتابعة',
+      (CU&&CU.role==='admin'?'<div class="pg-acts"><button class="btn btn-o btn-sm" onclick="tdToAD(\'settings\')">'+ic('gear',13)+' الإعدادات العامة</button></div>':''));
+    var c=CEX(),badges={};
+    try{badges.cycles=ceN((c.cycles||[]).length)+' دورة';}catch(e){}
+    try{badges.sups=ceN((c.sups||[]).length);}catch(e){}
+    try{badges.qs=ceN(Object.keys(c.qs||{}).length)+' محور';}catch(e){}
+    h+=stHubHTML(CEST_GL.map(function(x){return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:badges[x[0]]};}),'ceStGo');
+    el.innerHTML=h;hydrateIcons(el);return;
+  }
+  var gl=CEST_GL.find(function(x){return x[0]===CESET;})||CEST_GL[0];
+  h=stBack('ceStHome()')+ceHead(gl[2],gl[1],gl[3]);
   if(CESET==='cycles')h+=ceSetCycles();
   else if(CESET==='qs')h+=ceSetQs();
   else if(CESET==='w')h+=ceSetW();
@@ -29887,7 +29974,7 @@ function navSaved(sys){
 var ADSECTIONS=[
  {id:'ops',label:'التشغيل',ic:'pin',items:[['branches','الفروع','pin'],['compare','مقارنة الفروع','chart'],['players','اللاعبون','user'],['cal','التقويم الموسمي','cal']]},
  {id:'acc',label:'الحسابات والصلاحيات',ic:'users',items:[['users','المستخدمون والصلاحيات','users'],['audit','تدقيق الصلاحيات','shield']]},
- {id:'ui',label:'الواجهة والإعدادات',ic:'gear',items:[['ui','واجهة الأنظمة','list'],['wel','صفحة البدء','image'],['settings','إعدادات الأنظمة','gear']]},
+ {id:'ui',label:'الإعدادات',ic:'gear',items:[['settings','إعدادات الأنظمة','gear'],['ui','واجهة الأنظمة','list'],['wel','صفحة البدء','image']]},
  {id:'log',label:'التقارير والسجلات',ic:'doc',items:[['reports','التقارير والتصدير','table'],['health','سجل النشاط وصحة البيانات','shield'],['acad','مزامنة تطبيق الأكاديمية','zap']]}
 ];
 var ADNAV=[];ADSECTIONS.forEach(function(sec){sec.items.forEach(function(x){ADNAV.push(x);});});
@@ -31027,52 +31114,52 @@ function rADHealth(){
 }
 
 /* ================= إعدادات الأنظمة ================= */
+var ADSET={page:''};
+var ADST_GL=[
+  ['access','إتاحة الأنظمة','shield','من يرى كل نظام: مخفي، تجريبي، خاص، أو متاح للجميع'],
+  ['ui','واجهة الأنظمة','list','إخفاء صفحات الشريط الجانبي وترتيبها — لكل نظام'],
+  ['wel','صفحة البدء','image','الفيديو والأرقام والأقسام والتواصل في الصفحة العامة'],
+  ['hub','شاشة الأنظمة','image','صورة البانر أعلى شاشة اختيار النظام بعد الدخول'],
+  ['posters','صور القوالب','image','خلفيات قوالب المشاركة لكل نظام'],
+  ['general','القيم العامة','gear','سنوات الميلاد المقبولة في التسجيل']
+];
+var ADST_SYS=[['app','بطولات فارس','trophy','طلبات التسجيل، الفرق، المباريات، إعدادات البطولة'],['td','الإدارة الفنية','whistle','الفروع، التقييم، الحصص التلقائية، بنك فارس، الستوريات'],['nt','منتخب فارس','crown','الفئات، الطاقم، الترشيحات، إجراءات اللاعب'],['ce','مدربين فارس','star','الدورات، الأسئلة، الأوزان، المشرفون، الاختيار']];
+function adStGo(k){if(k==='ui'||k==='wel'){adP(k);return;}ADSET.page=k;rADSettings();window.scrollTo({top:0});}
+function adStHome(){ADSET.page='';rADSettings();}
 function rADSettings(){
   var el=g('adc-settings'),v=sysVis();
-  var h=adHead('gear','إعدادات الأنظمة','ما الذي يراه المستخدمون، وصور القوالب، والإعدادات العامة');
-
-  h+=adAccessHTML();
-
-  /* الحصص التلقائية في التقويم */
-  var _as=(DB.settings||{}).autoSess,_td=agAutoOn('td'),_nt=agAutoOn('nt');
-  h+='<div style="height:1.5rem"></div>'+tdSubHead('التمارين في التقويم','<span class="pg-chip">'+ic('clock',11)+' '+(_td?'تلقائية':'يدوية')+'</span>');
-  h+='<div class="rform" style="max-width:640px"><div class="ce2-note" style="margin-bottom:.8rem">'+ic('info',13)+'<div><b>يدوية:</b> التقويم فارغ، والمدرب يضيف تمارينه بنفسه من «إضافة نشاط ← إضافة تمرين». <b>تلقائية:</b> تُولَّد حصة لكل فئة من جدول الفترات (الإدارة الفنية) أو الجدول الأسبوعي (المنتخب) في أيامها. التبديل لا يحذف شيئاً.</div></div>';
-  h+='<label class="ntsw'+(_td?' on':'')+'" style="margin-bottom:.6rem"><input type="checkbox" id="ads-auto-td"'+(_td?' checked':'')+' onchange="this.closest(\'.ntsw\').classList.toggle(\'on\',this.checked)"><span class="ntsw-dot"></span><span class="ntsw-tx"><b>الإدارة الفنية — حصص تلقائية من جدول الفترات</b><small>مطفأة = المدرب يضيف تمارينه يدوياً في التقويم</small></span></label>';
-  h+='<label class="ntsw'+(_nt?' on':'')+'"><input type="checkbox" id="ads-auto-nt"'+(_nt?' checked':'')+' onchange="this.closest(\'.ntsw\').classList.toggle(\'on\',this.checked)"><span class="ntsw-dot"></span><span class="ntsw-tx"><b>منتخب فارس — حصص تلقائية من الجدول الأسبوعي</b><small>مطفأة = طاقم المنتخب يضيف التمارين يدوياً</small></span></label>';
-  h+='<button class="btn btn-r" style="width:100%;margin-top:.8rem" onclick="adSaveAutoSess()">'+ic('check',14)+' حفظ</button><div class="msg ok" id="ads-auto-ok">تم الحفظ</div></div>';
-
-  /* صور القوالب */
-  h+='<div style="height:1.5rem"></div>';
-  h+='<div class="ad-wrap">'+admPostersHTML()+'</div>';
-
-  /* شاشة الأنظمة بعد الدخول: صورة البانر */
-  h+='<div style="height:1.5rem"></div>'+tdSubHead('شاشة الأنظمة (بعد الدخول)','<span class="pg-chip">'+ic('image',11)+' صورة أعلى الشاشة</span>');
-  h+='<div class="rform" style="max-width:640px"><div class="ce2-note" style="margin-bottom:.8rem">'+ic('info',13)+'<div>صورة عريضة (مثل 1600×600) تظهر أعلى شاشة اختيار النظام خلف الترحيب، وتُعتَّم تلقائياً لتبقى الكتابة واضحة.</div></div>';
-  h+='<div class="fg"><label>صورة البانر</label>'+adbImgField('adhub',(DB.settings||{}).hubImg||'','image',1600)+'</div>';
-  h+='<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-r" onclick="adSaveHub()">'+ic('check',13)+' حفظ</button><button class="btn btn-o" onclick="adSaveHub();adBack()">'+ic('eye',13)+' حفظ ومعاينة</button></div><div class="msg ok" id="adhub-ok">تم الحفظ</div></div>';
-
-  /* صفحة البدء لها صفحتها */
-  h+='<div style="height:1.5rem"></div>'+tdSubHead('صفحة البدء')+'<div class="ad-exp"><button class="btn btn-o" onclick="adP(\'wel\')">'+ic('image',14)+' الفيديو والأرقام والأقسام والتواصل — صفحة البدء</button></div>';
-
-  /* إعدادات عامة */
-  h+='<div style="height:1.5rem"></div>'+tdSubHead('إعدادات عامة');
+  var h;
   DB.settings=DB.settings||{};
-  h+='<div class="rform" style="max-width:520px">';
-  h+='<div class="frow"><div class="fg"><label>أكبر سنة ميلاد مقبولة</label>'
-    +'<input type="number" id="ads-old" value="'+(DB.settings.birthOld||2007)+'" style="direction:ltr"></div>';
-  h+='<div class="fg"><label>أصغر سنة ميلاد مقبولة</label>'
-    +'<input type="number" id="ads-young" value="'+(DB.settings.birthYoung||2022)+'" style="direction:ltr"></div></div>';
-  h+='<button class="btn btn-r" style="width:100%" onclick="adSaveSettings()">'+ic('check',14)+' حفظ</button>';
-  h+='<div class="msg ok" id="ads-ok">تم الحفظ</div>';
-  h+='</div>';
-
-  /* روابط سريعة */
-  h+='<div style="height:1.5rem"></div>'+tdSubHead('إعدادات كل نظام');
-  h+='<div class="ad-exp">';
-  h+='<button class="btn btn-o" onclick="adGo(\'td\')">'+ic('whistle',14)+' إعدادات الإدارة الفنية</button>';
-  h+='<button class="btn btn-o" onclick="adGo(\'nt\')">'+ic('crown',14)+' إعدادات منتخب فارس</button>';
-  h+='<button class="btn btn-o" onclick="adGo(\'ce\')">'+ic('star',14)+' إعدادات مدربين فارس</button>';
-  h+='</div>';
+  /* ===== مركز الإعدادات العامة ===== */
+  if(!ADSET.page){
+    h=adHead('gear','إعدادات الأنظمة','الإعدادات العامة التي تخص كل الأنظمة — وبطاقة لكل نظام تفتح إعداداته الخاصة');
+    var onN=['td','nt','ce'].filter(function(k){return sysMode(k)==='on';}).length;
+    var badges={access:ceN(onN)+' من 3 متاحة للجميع',ui:'',wel:'',hub:(DB.settings.hubImg?'صورة مضبوطة':'بلا صورة'),posters:'',general:ceN(DB.settings.birthOld||2007)+' – '+ceN(DB.settings.birthYoung||2022)};
+    h+=tdSubHead('عام — يخص كل الأنظمة');
+    h+=stHubHTML(ADST_GL.map(function(x){return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:badges[x[0]],link:x[0]==='ui'||x[0]==='wel'};}),'adStGo');
+    h+=tdSubHead('إعدادات كل نظام','<span class="pg-chip">'+ic('info',11)+' تُفتح داخل النظام نفسه</span>');
+    h+=stHubHTML(ADST_SYS.map(function(x){var b='';if(x[0]!=='app')b=sysModeLabel(x[0]);return {id:x[0],label:x[1],ic:x[2],desc:x[3],badge:b,link:true,go:'adGo(\''+x[0]+'\')'};}));
+    el.innerHTML=h;hydrateIcons(el);return;
+  }
+  var gl=ADST_GL.find(function(x){return x[0]===ADSET.page;})||ADST_GL[0];
+  h=stBack('adStHome()','إعدادات الأنظمة')+adHead(gl[2],gl[1],gl[3]);
+  if(ADSET.page==='access')h+=adAccessHTML();
+  else if(ADSET.page==='posters')h+='<div class="ad-wrap">'+admPostersHTML()+'</div>';
+  else if(ADSET.page==='hub'){
+    h+='<div class="rform" style="max-width:640px"><div class="ce2-note" style="margin-bottom:.8rem">'+ic('info',13)+'<div>صورة عريضة (مثل 1600×600) تظهر أعلى شاشة اختيار النظام خلف الترحيب، وتُعتَّم تلقائياً لتبقى الكتابة واضحة.</div></div>';
+    h+='<div class="fg"><label>صورة البانر</label>'+adbImgField('adhub',DB.settings.hubImg||'','image',1600)+'</div>';
+    h+='<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-r" onclick="adSaveHub()">'+ic('check',13)+' حفظ</button><button class="btn btn-o" onclick="adSaveHub();adBack()">'+ic('eye',13)+' حفظ ومعاينة</button></div><div class="msg ok" id="adhub-ok">تم الحفظ</div></div>';
+  }
+  else if(ADSET.page==='general'){
+    h+='<div class="rform" style="max-width:520px">';
+    h+='<div class="frow"><div class="fg"><label>أكبر سنة ميلاد مقبولة</label>'
+      +'<input type="number" id="ads-old" value="'+(DB.settings.birthOld||2007)+'" style="direction:ltr"></div>';
+    h+='<div class="fg"><label>أصغر سنة ميلاد مقبولة</label>'
+      +'<input type="number" id="ads-young" value="'+(DB.settings.birthYoung||2022)+'" style="direction:ltr"></div></div>';
+    h+='<button class="btn btn-r" style="width:100%" onclick="adSaveSettings()">'+ic('check',14)+' حفظ</button>';
+    h+='<div class="msg ok" id="ads-ok">تم الحفظ</div>';
+    h+='</div>';
+  }
   el.innerHTML=h;hydrateIcons(el);
 }
 function adWelSettingsHTML(){return adWelHeroHTML();}
@@ -31102,9 +31189,13 @@ function adSaveSettings(){
 }
 function adGo(sys){
   g('AD').style.display='none';
-  if(sys==='td'){enterTD();setTimeout(function(){try{tdP('settings');}catch(e){}},120);}
+  if(sys==='td'){TDST.gpage='';ADBR.sel='';TD_AFTER_PICK='settings';enterTD();setTimeout(function(){try{tdP('settings');}catch(e){}},120);}
   else if(sys==='nt'){enterNT();setTimeout(function(){try{ntP('settings');}catch(e){}},120);}
-  else{enterCE();setTimeout(function(){try{CESET='cycles';ceP('settings');}catch(e){}},120);}
+  else if(sys==='ce'){enterCE();setTimeout(function(){try{CESET='';ceP('settings');}catch(e){}},120);}
+  else{ /* بطولات فارس: صفحة الإدارة ← إعدادات البطولة */
+    try{if(!AT&&DB.tournaments&&DB.tournaments.length)AT=DB.tournaments[0].id;}catch(e){}
+    ATAB='settings';g('TS').style.display='none';g('APP').style.display='flex';enterApp();setTimeout(function(){try{gP('admin');}catch(e){}},120);
+  }
 }
 
 
@@ -34980,7 +35071,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r51</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.06-r52</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
