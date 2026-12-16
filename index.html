@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.16-r56">
+<meta name="build" content="2026.12.16-r57">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -4811,7 +4811,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.16-r56</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.16-r57</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -9919,7 +9919,8 @@ function acRepairAuto(){
   var appIds={},appCoach={};
   (DB.teams||[]).forEach(function(tm){(tm.coaches||[]).forEach(function(c){if(c&&c.id){appIds['u_'+c.id]=1;appCoach['u_'+c.id]={c:c,team:tm.name};}});});
   (DB.tournaments||[]).forEach(function(tr){(tr.teams||[]).forEach(function(tm){(tm.coaches||[]).forEach(function(c){if(c&&c.id&&!appCoach['u_'+c.id]){appIds['u_'+c.id]=1;appCoach['u_'+c.id]={c:c,team:tm.name};}});});});
-  var finish=function(serverIds,serverByUser){
+  var finish=function(serverIds,serverByUser,serverByPhone){
+    serverByPhone=serverByPhone||{};
     var reset=[],dup=[],recreated=[];
     serverByUser=serverByUser||{};
     (DB.users||[]).slice().forEach(function(u){
@@ -9939,7 +9940,9 @@ function acRepairAuto(){
         var local=(DB.users||[]).find(function(u){return u.id===id;});
         if(serverIds[id])return;
         /* اسم المستخدم موجود في الخادم بمعرّف آخر (حساب المدرب الأصلي): نربطه ولا ننشئ — كان يفشل كل جلسة بـ duplicate key */
-        var same=serverByUser[normName(x.c.name)];
+        /* أو حساب موظّف بنفس الجوال (بعد توحيد الحسابات: حساب واحد لكل جوال) — لا نُنشئ نسخة ثانية */
+        var p9=(typeof normPhone==='function'&&x.c.phone)?normPhone(x.c.phone).slice(-9):'';
+        var same=serverByUser[normName(x.c.name)]||(p9&&p9.length===9?serverByPhone[p9]:null);
         if(same){
           var lu=(DB.users||[]).find(function(u){return u.id===same.id;});
           if(lu&&!lu.coachId)lu.coachId=x.c.id;
@@ -9959,7 +9962,7 @@ function acRepairAuto(){
       try{addN('إصلاح حسابات المدربين',(reset.length+recreated.length?'الرمز المؤقت للمدربين المتأثرين: 0000 — '+reset.concat(recreated).join('، '):'')+(dup.length?' • حُذفت '+ceN(dup.length)+' نسخة مكررة':''),'warn','adUsers:list');}catch(e){}
     }
   };
-  if(FA.enabled&&FA.token){FA.listUsers().then(function(list){var ids={},byU={};(list||[]).forEach(function(u){if(u&&u.id){ids[u.id]=1;if(u.username)byU[normName(u.username)]=u;}});mergeServerUsers(list||[]);finish(ids,byU);}).catch(function(){finish(null);});}
+  if(FA.enabled&&FA.token){FA.listUsers().then(function(list){var ids={},byU={},byP={};(list||[]).forEach(function(u){if(u&&u.id){ids[u.id]=1;if(u.username)byU[normName(u.username)]=u;var p9=(u.phone&&u.role!=='player')?normPhone(u.phone).slice(-9):'';if(p9&&p9.length===9&&!byP[p9])byP[p9]=u;}});mergeServerUsers(list||[]);finish(ids,byU,byP);}).catch(function(){finish(null);});}
   else finish(null);
 }
 var AC_UNIFIED=false;
@@ -35533,7 +35536,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.16-r56</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.16-r57</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
