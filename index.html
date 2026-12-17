@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.16-r58">
+<meta name="build" content="2026.12.17-r59">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0d0e24">
@@ -4830,7 +4830,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.16-r58</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.17-r59</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -5808,6 +5808,24 @@ function faIndexIds(state){
   try{walk(state,0);}catch(e){}
   FA_BASE_IDS=out;
 }
+var FA_DIRTY_IDS=null;   /* معرّفات العناصر التي عدّلناها محلياً منذ آخر تحميل — تُحسب قبل كل دمج */
+/* العناصر المختلفة عن نسختنا الأساسية (وكل ما بداخلها من معرّفات متداخلة) */
+function faDirtyIds(localState){
+  var out={},sp;
+  try{sp=faSecSplit(localState);}catch(e){return null;}
+  var collect=function(v){if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(collect);return;}if(v.id!=null)out[String(v.id)]=1;Object.keys(v).forEach(function(k){var x=v[k];if(x&&typeof x==='object')collect(x);});};
+  Object.keys(sp).forEach(function(k){
+    var v=sp[k];if(!Array.isArray(v))return;
+    var base=null;
+    try{
+      if(FA._secItems&&FA._secItems[k])base=FA._secItems[k].s;
+      else if(FA._secBase&&FA._secBase[k]){var arr=JSON.parse(FA._secBase[k]);if(Array.isArray(arr)){base={};arr.forEach(function(x){if(x&&x.id!=null)base[String(x.id)]=JSON.stringify(x);});}}
+    }catch(e){base=null;}
+    if(!base){v.forEach(collect);return;}             /* لا أساس معروف: نعتبر الكل معدّلاً (السلوك القديم) */
+    v.forEach(function(x){if(!x||x.id==null)return;var id=String(x.id);if(base[id]===undefined||base[id]!==JSON.stringify(x))collect(x);});
+  });
+  return out;
+}
 function faMergeStates(remote,local){
   function mergeArr(a,b,key,depth){    /* a=زميل، b=نحن */
     key=key||'id';
@@ -5818,7 +5836,10 @@ function faMergeStates(remote,local){
       var k=x&&x[key];
       if(k!=null&&rmap[k]!==undefined){
         seen[k]=1;
-        out.push(mergeObj(rmap[k],x,depth+1));   /* نفس العنصر لدى الطرفين: دمج داخلي */
+        /* r59: العنصر موجود لدى الطرفين — إن لم نعدّله نحن في هذه الجلسة فنسخة الزميل (الخادم) هي الأحدث.
+           كان الدمج يُرجّح نسختنا دائماً، فأي جهاز قديم مفتوح كان يُعيد بيانات قديمة فوق تعديلات غيره */
+        if(key==='id'&&typeof FA_DIRTY_IDS!=='undefined'&&FA_DIRTY_IDS&&!FA_DIRTY_IDS[k])out.push(rmap[k]);
+        else out.push(mergeObj(rmap[k],x,depth+1));
       }else if(k!=null){
         seen[k]=1;
         /* عندنا فقط: إن أنشأناه هذه الجلسة فهو إضافة حقيقية،
@@ -6437,7 +6458,8 @@ var FA={
       if(!res||res.fallback){self._mergeTries--;return self._mergeAndRetry(localState);}
       var remote=self._secRebuild(res);
       console.warn('[FA] تصادم أقسام #'+self._mergeTries+' — يُدمج: '+Object.keys(res.sec||{}).join('، '));
-      var merged=faMergeStates(remote,localState);
+      FA_DIRTY_IDS=faDirtyIds(localState);
+      var merged;try{merged=faMergeStates(remote,localState);}finally{FA_DIRTY_IDS=null;}
       self._secPatchBase(res);
       try{merged._me=DB._me;}catch(e){}
       try{DB=migrate(merged)||DB;}catch(e){}
@@ -6543,6 +6565,7 @@ var FA={
       faConflict('الخادم رفض رقم النسخة '+tries+' مرات متتالية (آخر رقم مُرسَل: '+sent+')');
       return false;
     }
+    var dirty=faDirtyIds(localState);   /* قبل استبدال الأساس بنسخة الخادم */
     return self.sb.rpc('fa_load_state',{p_token:self.token}).then(function(r){
       if(r.error)throw r.error;
       var remote=r.data||null;
@@ -6552,7 +6575,8 @@ var FA={
       return self.refreshRev().catch(function(){return null;}).then(function(rv){
         var real=rv||self._rev||remote._rev||null;
         console.warn('[FA] تصادم #'+self._mergeTries+' — أُرسل: '+sent+' | الخادم: '+real);
-        var merged=faMergeStates(remote,localState);
+        FA_DIRTY_IDS=dirty;
+        var merged;try{merged=faMergeStates(remote,localState);}finally{FA_DIRTY_IDS=null;}
         merged._rev=real;
         self._rev=real;
         try{DB=migrate(merged)||DB;}catch(e){}
@@ -6943,6 +6967,14 @@ function obRestore(remote,uid){
   if(!OB_READY){OB_P.then(function(){try{if(obRestore(remote,uid)&&typeof rAllSoft==='function')rAllSoft();}catch(e){}});return false;}
   var o=obRead(uid);if(!o)return false;
   if(o.uid&&o.uid!==uid)return false;
+  /* r59: صادر أقدم من ساعتين قد يحمل بيانات قديمة فوق تعديلات حُفظت بعده من أجهزة أخرى — لا يُرسل إلا بموافقة صريحة */
+  var ageH=(Date.now()-(o.at||0))/36e5;
+  if(ageH>2&&!o.confirmed){
+    if(typeof askConfirm==='function'){
+      askConfirm('توجد تعديلات لم تُرسل من جلسة سابقة (قبل '+Math.round(ageH)+' ساعة). إرسالها الآن قد يُعيد بيانات قديمة فوق ما حُفظ بعدها من أجهزة أخرى.\nإرسالها؟ (تجاهل = حذفها نهائياً)',function(){o.confirmed=true;try{localStorage.setItem(obKey(uid),JSON.stringify(o));}catch(e){}obRestore(remote,uid);if(typeof rAllSoft==='function')rAllSoft();},'إرسال',function(){obClear(uid);});
+    }else obClear(uid);
+    return false;
+  }
   var merged;
   if(o.rev&&FA._rev&&String(o.rev)===String(FA._rev)){
     merged=o.state;                              /* لم يحفظ أحد بعدنا: نسختنا هي الأحدث */
@@ -8005,8 +8037,9 @@ function resetReqs(){DB.resetReqs=DB.resetReqs||[];return DB.resetReqs;}
 
 /* ================= CONFIRM (بديل confirm المحظور داخل بعض الإطارات) ================= */
 var _CONFIRM_CB=null;
-function askConfirm(msg,cb,okLabel){
-  _CONFIRM_CB=cb||null;
+var _CONFIRM_NO=null;
+function askConfirm(msg,cb,okLabel,noCb){
+  _CONFIRM_CB=cb||null;_CONFIRM_NO=noCb||null;
   var t=g('cf-text');if(t)t.textContent=msg||'هل أنت متأكد؟';
   var b=g('cf-ok');if(b){b.innerHTML='<span data-ic="check"></span> '+(okLabel||'تأكيد');b.setAttribute('onclick','cfYes()');}
   var m=g('cfMod');
@@ -8014,8 +8047,8 @@ function askConfirm(msg,cb,okLabel){
   if(!m){ /* لا نافذة تأكيد = لا تنفيذ (كان ينفّذ فوراً حتى التصفير الكامل) */ try{if(window.confirm&&window.confirm(msg||'هل أنت متأكد؟')&&cb)cb();}catch(e){} return; }
   m.classList.add('open');hydrateIcons(m);
 }
-function cfClose(){var m=g('cfMod');if(m)m.classList.remove('open');_CONFIRM_CB=null;}
-function cfYes(){var cb=_CONFIRM_CB;cfClose();if(cb)cb();}
+function cfClose(){var m=g('cfMod');if(m)m.classList.remove('open');_CONFIRM_CB=null;var no=_CONFIRM_NO;_CONFIRM_NO=null;if(no){try{no();}catch(e){}}}
+function cfYes(){var cb=_CONFIRM_CB;_CONFIRM_NO=null;cfClose();if(cb)cb();}
 /* استبدال confirm الأصلي: يعيد true دائماً لأن التأكيد صار عبر askConfirm */
 function askReset(){
   var id=(LSMODE==='name'?gv('l-name'):'')||gv('l-id')||gv('l-name');
@@ -10196,9 +10229,9 @@ function tsToday(){
   if(canTD){
     try{
       xSet('td');
-      var pend=xReqs().filter(function(q){return q.status==='pending';}).length;
+      var pend=xReqs().filter(function(q){return q.status==='pending'&&xReqCanDecide(q);}).length;
       var r=xC().role();
-      if(pend&&(r==='admin'||r==='manager'))out.push({ic:'check',c:'#d97706',t:arCount(pend,'طلب واحد','طلبان','طلبات','طلباً')+' بانتظار قرارك',s:'الإدارة الفنية ← الطلبات والاعتمادات',go:"enterTD();setTimeout(function(){tdP('requests');},60)"});
+      if(pend&&(r==='admin'||r==='manager'))out.push({ic:'check',c:'#d97706',t:arCount(pend,'طلب واحد','طلبان','طلبات','طلباً')+' بانتظار قرارك',s:'الإدارة الفنية ← الطلبات الفنية',go:"enterTD();setTimeout(function(){tdP('requests');},60)"});
       var ts=xTasks().filter(function(t){return t.status!=='done';});
       var late=ts.filter(function(t){var d=tsDayDiff(t.due);return d!==null&&d<=0;});
       if(r==='coach'&&ts.length)out.push({ic:'bell',c:'#DD1D45',t:(late.length?ceN(late.length)+' مهمة متأخرة من ':'')+arCount(ts.length,'مهمة واحدة','مهمتان','مهام','مهمة')+' مفتوحة',s:'الإدارة الفنية ← متابعة الجهاز الفني',go:"enterTD();setTimeout(function(){tdP('follow');},60)"});
@@ -17145,7 +17178,7 @@ var TDNAV=[
  ['sched','البرامج التدريبية','list'],
  ['players','اللاعبون','users'],['fix','إكمال البيانات','edit'],
  ['evals','تقييم اللاعبين','star'],
- ['plans','التمارين','image'],['tplan','الخطة الفنية','doc'],['requests','الطلبات والاعتمادات','check'],
+ ['plans','التمارين','image'],['tplan','الخطة الفنية','doc'],['requests','الطلبات الفنية','check'],
  ['coaches','المدربون','whistle'],
  ['friendly','المباريات الودية','ball'],
  ['reports','التقارير','table'],
@@ -17788,7 +17821,7 @@ var TDSECTIONS=[
  ]},
  {id:'follow',label:'المتابعة',ic:'bell',items:[
    ['follow','متابعة الجهاز الفني','bell'],
-   ['requests','الطلبات والاعتمادات','check']
+   ['requests','الطلبات الفنية','check']
  ]},
  {id:'reports',label:'التقارير',ic:'doc',page:'reports'}
 ];
@@ -24570,7 +24603,9 @@ function tdImportFrom(t,n){
       var cp=(typeof normPhone==='function'&&c.phone)?normPhone(c.phone).slice(-9):'';
       var ex=X.coaches.find(function(x){return (cp&&cp.length===9&&x.phone&&normPhone(x.phone).slice(-9)===cp)||normName(x.name)===normName(c.name);});
       if(ex)return;   /* موجود (ولو في فرع آخر): لا سجل جديد — الفروع تُدار من إدارة الفروع */
-      X.coaches.push({id:uid(),name:c.name,branch:br,branches:[br],user:c.user||'',phone:c.phone||'',imported:true,at:Date.now()});n.co++;
+      /* r59: لا إنشاء سجلات مدربين من قوائم فرق البطولات إطلاقاً — سجلات المدربين مصدرها ملف الموظفين/إدارة الفروع،
+         وكانت الأسماء القديمة والجوالات الوهمية في الفرق تُعيد إنشاء سجلات مكررة مع كل مزامنة */
+      return;
     });
     /* الفئات والمجموعات */
     (tm.categories||[]).forEach(function(c){
@@ -35008,19 +35043,30 @@ function xDirDel(id){var s=xC().store();s.notes=s.notes.filter(function(x){retur
 
 /* ================= الطلبات والاعتمادات ================= */
 var XR={st:'',type:'',by:''};
-var XR_TYPE={add:['طلب ضم لاعب','user-plus'],remove:['استبعاد لاعب','x'],promote:['تصعيد لاعب لفئة أخرى','chevron-up'],friendly:['إقامة مباراة ودية','ball'],sched:['تعديل جدول','cal'],other:['طلب آخر','doc']};
+var XR_TYPE={add:['طلب ضم لاعب','user-plus'],remove:['استبعاد لاعب','x'],promote:['تصعيد لاعب لفئة أخرى','chevron-up'],friendly:['إقامة مباراة ودية','ball'],sched:['تعديل جدول','cal'],complaint:['شكوى فنية','bell'],other:['طلب آخر','doc']};
+/* r59: الطلب موجَّه إلى مدير الفرع أو المدير الفني — مدير النظام يرى ويقرر الكل */
+var XR_TO={manager:['مدير الفرع','shield'],tech:['المدير الفني','target']};
+function xReqToLbl(q){var t=q&&q.to?XR_TO[q.to]:null;return t?t[0]:'';}
 var XR_ST={pending:['بانتظار القرار','#d97706'],approved:['معتمد','#16a34a'],rejected:['مرفوض','#DD1D45']};
-function xReqCanDecide(){var r=xC().role();return r==='admin'||(r==='manager'&&XSYS==='td');}
+function xReqCanDecide(q){var r=xC().role();if(r==='admin')return true;if(r!=='manager')return false;if(XSYS!=='td')return true;
+  /* مدير الفرع يقرر ما وُجّه إليه من فروعه فقط */
+  if(q&&q.to&&q.to!=='manager')return false;
+  if(q&&q.branches&&q.branches.length){var mine=tdMyBranches();return q.branches.some(function(b){return mine.indexOf(b)>-1;});}
+  return true;}
 function xReqs(){
   var c=xC(),r=c.role(),me=c.me();
   return c.store().requests.filter(function(q){
-    if(r==='admin'||r==='manager')return true;
-    return q.byId===(CU&&CU.id)||(me&&q.coachId===me);
+    if(r==='admin')return true;
+    var mine=q.byId===(CU&&CU.id)||(me&&q.coachId===me);
+    if(XSYS!=='td')return r==='manager'||mine;
+    /* الإدارة الفنية: كل حساب يرى طلباته فقط، ومدير الفرع يرى إضافةً ما وُجّه إليه من فروعه */
+    if(mine)return true;
+    return r==='manager'&&xReqCanDecide(q)&&(!q.to||q.to==='manager');
   }).sort(function(a,b){if((a.status==='pending')!==(b.status==='pending'))return a.status==='pending'?-1:1;return (b.at||0)-(a.at||0);});
 }
 function xReqHTML(){
   var c=xC(),all=xReqs(),r=c.role();
-  var h=tdHead('check','الطلبات والاعتمادات','طلب ضم أو استبعاد لاعب، تصعيده لفئة أخرى، إقامة ودية، أو تعديل جدول — مع مقدّم الطلب والسبب والقرار',
+  var h=tdHead('check',XSYS==='td'?'الطلبات الفنية':'الطلبات والاعتمادات','طلب ضم أو استبعاد لاعب، تصعيده لفئة أخرى، إقامة ودية، تعديل جدول، أو شكوى فنية — مع مقدّم الطلب والجهة الموجَّه إليها والقرار',
     (r?'<button class="btn btn-r btn-sm" onclick="xReqForm()">'+ic('plus',13)+' طلب جديد</button>':''));
   var cnt={pending:0,approved:0,rejected:0};all.forEach(function(q){cnt[q.status]=(cnt[q.status]||0)+1;});
   h+='<div class="xkpis"><div class="xkpi"><b>'+ceN(all.length)+'</b><span>كل الطلبات</span></div>'
@@ -35054,6 +35100,7 @@ function xReqSummary(q){
   if(q.type==='promote')return 'تصعيد «'+p+'»'+(q.scope?' من '+c.scopeName(q.scope):'')+(q.toScope?' إلى '+c.scopeName(q.toScope):'');
   if(q.type==='friendly')return 'ودية'+(q.scope?' لـ'+c.scopeName(q.scope):'')+(q.opp?' ضد '+q.opp:'')+(q.when?' — '+xDateLbl(q.when):'');
   if(q.type==='sched')return 'تعديل جدول'+(q.scope?' — '+c.scopeName(q.scope):'')+(q.when?' ('+xDateLbl(q.when)+')':'');
+  if(q.type==='complaint')return 'شكوى: '+(q.title||'')+(q.scope?' — '+c.scopeName(q.scope):'');
   return q.title||'طلب';
 }
 function xReqCard(q){
@@ -35063,10 +35110,10 @@ function xReqCard(q){
   h+='<div class="xcard-t">'+esc(xReqSummary(q))+'</div>';
   h+='<div class="xcard-d"><b>السبب:</b> '+esc(q.reason||'')+'</div>';
   if(q.details)h+='<div class="xcard-d">'+esc(q.details)+'</div>';
-  h+='<div class="xcard-m"><span>'+ic('user',11)+' مقدّم الطلب: <b>'+esc(q.by||'—')+'</b>'+(q.byRole?' ('+esc(q.byRole)+')':'')+'</span></div>';
+  h+='<div class="xcard-m"><span>'+ic('user',11)+' مقدّم الطلب: <b>'+esc(q.by||'—')+'</b>'+(q.byRole?' ('+esc(q.byRole)+')':'')+'</span>'+(xReqToLbl(q)?'<span>'+ic((XR_TO[q.to]||[])[1]||'target',11)+' موجَّه إلى: <b>'+esc(xReqToLbl(q))+'</b></span>':'')+(q.branches&&q.branches.length?'<span>'+ic('pin',11)+' '+esc(q.branches.join('، '))+'</span>':'')+'</div>';
   if(q.decision)h+='<div class="xnote" style="--c:'+s[1]+'"><b>'+ic(q.status==='approved'?'check':'x',11)+' القرار:</b> '+s[0]+(q.decision.note?' — '+esc(q.decision.note):'')+' <small style="color:var(--gray)">• '+esc(q.decision.by||'')+' • '+new Date(q.decision.at).toLocaleDateString(locale())+'</small></div>';
   h+='<div class="xcard-btns">';
-  if(q.status==='pending'&&xReqCanDecide())h+='<button class="btn btn-n btn-sm" onclick="xReqDecide(\''+q.id+'\',\'approved\')">'+ic('check',12)+' اعتماد</button><button class="btn btn-o btn-sm" style="color:var(--red);border-color:var(--red)" onclick="xReqDecide(\''+q.id+'\',\'rejected\')">'+ic('x',12)+' رفض</button>';
+  if(q.status==='pending'&&xReqCanDecide(q))h+='<button class="btn btn-n btn-sm" onclick="xReqDecide(\''+q.id+'\',\'approved\')">'+ic('check',12)+' اعتماد</button><button class="btn btn-o btn-sm" style="color:var(--red);border-color:var(--red)" onclick="xReqDecide(\''+q.id+'\',\'rejected\')">'+ic('x',12)+' رفض</button>';
   if(q.status==='pending'&&(q.byId===(CU&&CU.id)||xIsMgr()))h+='<button class="btn btn-g btn-sm" onclick="xReqForm(\''+q.id+'\')">'+ic('edit',12)+'</button>';
   if(q.byId===(CU&&CU.id)&&q.status==='pending'||c.role()==='admin')h+='<button class="btn btn-g btn-sm" style="color:var(--red)" onclick="xReqDel(\''+q.id+'\')">'+ic('trash',12)+'</button>';
   h+='</div></div>';
@@ -35077,12 +35124,13 @@ function xReqForm(id){
   var type=q?q.type:'';
   var h='<div class="fg"><label>نوع الطلب *</label><div class="xopts xopts-lg" id="xq-type">'+Object.keys(XR_TYPE).map(function(k){return '<button type="button" class="xopt'+(type===k?' on':'')+'" data-v="'+k+'" onclick="xOptPick(this);xReqFields()">'+ic(XR_TYPE[k][1],14)+' '+XR_TYPE[k][0]+'</button>';}).join('')+'</div></div>';
   h+='<div id="xq-fields"></div>';
+  if(XSYS==='td')h+='<div class="fg"><label>موجَّه إلى *</label><div class="xopts" id="xq-to">'+Object.keys(XR_TO).map(function(k){return '<button type="button" class="xopt'+((q?q.to:'')===k?' on':'')+'" data-v="'+k+'" onclick="xOptPick(this)">'+ic(XR_TO[k][1],14)+' '+XR_TO[k][0]+'</button>';}).join('')+'</div></div>';
   h+=xTxt('xq-reason','السبب / المبررات',q?q.reason:'',3,'لماذا هذا الطلب؟',true);
   h+=xTxt('xq-details','تفاصيل إضافية',q?q.details:'',2,'اختياري');
-  h+='<div class="xhint">'+ic('info',11)+' مقدّم الطلب: <b>'+esc(CU.name)+'</b> ('+esc(c.roleLbl())+') — يُعرض الطلب على '+(XSYS==='nt'?'مدير المنتخب':'الإدارة الفنية')+' للقرار.</div>';
+  h+='<div class="xhint">'+ic('info',11)+' مقدّم الطلب: <b>'+esc(CU.name)+'</b> ('+esc(c.roleLbl())+') — '+(XSYS==='nt'?'يُعرض الطلب على مدير المنتخب للقرار.':'يراه مَن وُجّه إليه ومدير النظام فقط.')+'</div>';
   h+='<div class="xacts"><button class="btn btn-r" onclick="xReqSave(\''+(id||'')+'\')">'+ic('check',13)+' '+(q?'حفظ التعديلات':'إرسال الطلب')+'</button><button class="btn btn-g" onclick="fpgBack()">إلغاء</button></div>';
   h+='<div class="msg err" id="xq-err">أكمل الحقول المطلوبة</div>';
-  fpgHTML(q?'تعديل الطلب':'طلب جديد','check','طلبات الضم والاستبعاد والتصعيد والوديات والجداول',h,function(){xRe('req');});
+  fpgHTML(q?'تعديل الطلب':'طلب جديد','check',XSYS==='td'?'الطلبات الفنية — ضم، استبعاد، تصعيد، ودية، جدول، شكوى':'طلبات الضم والاستبعاد والتصعيد والوديات والجداول',h,function(){xRe('req');});
   XR._edit=q;xReqFields();
 }
 function xReqFields(){
@@ -35095,6 +35143,7 @@ function xReqFields(){
   else if(t==='promote'){h+='<div class="frow">'+scopeSel('xq-scope',c.lbl+' الحالية',q.scope)+'<div class="fg"><label>اللاعب *</label><select id="xq-pid"></select></div></div>'+scopeSel('xq-to',c.lbl+' الجديدة *',q.toScope);}
   else if(t==='friendly'){h+='<div class="frow">'+scopeSel('xq-scope',c.lbl+' *',q.scope)+xInp('xq-opp','الفريق المنافس',q.opp,'','text',true)+'</div><div class="frow">'+xInp('xq-when','التاريخ المقترح',q.when,'','date')+xInp('xq-loc','الموقع',q.loc,'','text')+'</div>';}
   else if(t==='sched'){h+='<div class="frow">'+scopeSel('xq-scope',c.lbl,q.scope)+xInp('xq-when','تاريخ التعديل',q.when,'','date')+'</div>'+xInp('xq-title','عنوان التعديل',q.title,'مثال: نقل حصة الثلاثاء إلى الأربعاء','text',true);}
+  else if(t==='complaint'){h+=xInp('xq-title','موضوع الشكوى',q.title,'مثال: الملعب غير جاهز وقت الحصة','text',true)+scopeSel('xq-scope',c.lbl+' (اختياري)',q.scope);}
   else if(t==='other'){h+=xInp('xq-title','عنوان الطلب',q.title,'','text',true)+scopeSel('xq-scope',c.lbl+' (اختياري)',q.scope);}
   box.innerHTML=h;hydrateIcons(box);
   var sc=g('xq-scope'),pid=g('xq-pid');
@@ -35113,10 +35162,12 @@ function xReqSave(id){
   if(t==='promote'&&!d.toScope)return xErr('xq-err','اختر '+c.lbl+' الجديدة');
   if(t==='friendly'&&(!d.scope||!d.opp))return xErr('xq-err','اختر '+c.lbl+' واكتب المنافس');
   if((t==='sched'||t==='other')&&!d.title)return xErr('xq-err','اكتب عنوان الطلب');
+  if(t==='complaint'&&!d.title)return xErr('xq-err','اكتب موضوع الشكوى');
+  if(XSYS==='td'){d.to=xOptVal('xq-to');if(!d.to)return xErr('xq-err','اختر إلى مَن يُوجَّه الطلب');}
   if(d.pid)d.pname=c.playerName(d.pid)||d.pname;
   var s=c.store(),q=id?s.requests.find(function(x){return x.id===id;}):null;
   if(q)Object.keys(d).forEach(function(k){q[k]=d[k];});
-  else{d.id=uid();d.status='pending';d.by=CU.name;d.byId=CU.id;d.byRole=c.roleLbl();d.coachId=c.me();d.at=Date.now();s.requests.push(d);}
+  else{d.id=uid();d.status='pending';d.by=CU.name;d.byId=CU.id;d.byRole=c.roleLbl();d.coachId=c.me();d.at=Date.now();if(XSYS==='td'){try{d.branches=tdMyBranches().slice(0,6);}catch(e){}}s.requests.push(d);}
   logA('طلب: '+XR_TYPE[t][0],'check','#d97706');
   sv();fpgHide();xRe('req');
   addN(q?'تم حفظ الطلب':'أُرسل الطلب',XR_TYPE[t][0]+' — بانتظار القرار','success');
@@ -35661,7 +35712,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.16-r58</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.17-r59</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
