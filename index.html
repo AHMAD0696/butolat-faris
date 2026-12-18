@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.18-r71">
+<meta name="build" content="2026.12.18-r72">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -64,11 +64,11 @@ html[data-theme="dark"] .sm.open{border-color:var(--accent)}
 }
 /* زخرفة الهوية: حروف القميص بشفافية خفيفة خلف كل الصفحات */
 body{position:relative;isolation:isolate}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--pattern) center/1200px auto repeat;opacity:.05;filter:invert(1)}
-html[data-theme="dark"] body::before{opacity:.08;filter:none}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--pattern) center/1200px auto repeat;opacity:.06;filter:invert(1)}
+html[data-theme="dark"] body::before{opacity:.11;filter:none}
 /* الزخرفة على الأسطح الداكنة الثابتة (شريط جانبي، تذييل، صفحات مستقلة) */
 .sbar,.fpg{isolation:isolate}
-.sbar::before,.fpg::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pattern) center/900px auto repeat;opacity:.06;z-index:-1}
+.sbar::before,.fpg::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pattern) center/900px auto repeat;opacity:.08;z-index:-1}
 html:not([data-theme="dark"]) .fpg::before{opacity:.035;filter:invert(1)}
 /* لمسة خفيفة على البطاقات */
 .rform,.card,.mcard,.sq-gcard,.astat,.at-wrap,.cat-wrap,.xfold{background-image:var(--pattern)!important;background-size:760px auto!important;background-blend-mode:soft-light;background-position:center}
@@ -1736,6 +1736,12 @@ html[data-theme="dark"]{
 /* الوضع العصري: زيتي + أوف وايت (يرث قواعد الليلي ويبدّل اللوحة) */
 html.t-olive{--bg:#242E28;--sur:#2E3A33;--sur2:#37453D;--brd:#465449;--txt:#F3EFE4;--gray:#C4C9B6;--navy:#1B241F;--navy2:#242E28;--accent:#F3EFE4;--ink:rgba(0,0,0,.3);--sh:0 2px 12px rgba(0,0,0,.3);--sh2:0 10px 34px rgba(0,0,0,.4)}
 html.t-olive body::before{opacity:.07}
+/* الوضع التاريخي: الكحلي والأحمر كما في الهوية الأولى + الزخرفة الخفيفة */
+html.t-navy{--bg:#0d0e24;--sur:#161834;--sur2:#1d2044;--brd:#272b52;--txt:#f2f4fb;--gray:#9aa2c4;--navy:#11132e;--navy2:#191c3d;--accent:#8fa2ff;--red:#DD1D45;--ink:rgba(0,0,0,.35);--sh:0 2px 12px rgba(0,0,0,.35);--sh2:0 10px 34px rgba(0,0,0,.5)}
+html.t-navy body::before{opacity:.09}
+html.t-navy #LS,html.t-navy #SPL,html.t-navy #loadOv,html.t-navy #WEL{background:linear-gradient(165deg,#12132f 0%,#0d0e24 48%,#150f22 100%)}
+html.t-navy footer{background:#11132e}
+html.t-navy .br-deflogo{background:transparent!important}html.t-navy .ntt2-logo:has(.br-deflogo),html.t-navy .tf-logo:has(.br-deflogo),html.t-navy .adb-ic:has(.br-deflogo){background:#11132e!important}
 html[data-theme="dark"] body{background:var(--bg);color:var(--txt)}
 html[data-theme="dark"] .sbar{box-shadow:2px 0 24px rgba(0,0,0,.5);border-inline-end:1px solid var(--brd)}
 /* الجداول والصفوف */
@@ -2362,7 +2368,7 @@ html[dir="rtl"] .sb-foot .chip::after{transform:translateY(-50%) rotate(-135deg)
 #SPL{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;
   background:linear-gradient(165deg,#141416 0%,#0F0F11 48%,#17161A 100%);
   opacity:1;transition:opacity .55s ease,visibility .55s}
-#SPL{isolation:isolate}#SPL::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pattern) center/1100px auto repeat;opacity:.16;z-index:-1}
+#SPL{isolation:isolate}#SPL::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pattern) center/1100px auto repeat;opacity:.24;z-index:-1}
 #SPL.done{opacity:0;visibility:hidden;pointer-events:none}
 #SPL::before{content:'';position:absolute;inset:0;
   background:radial-gradient(ellipse 58% 44% at 50% 42%,rgba(225,29,72,.24),transparent 70%);
@@ -2410,7 +2416,7 @@ html[dir="rtl"] .sb-foot .chip::after{transform:translateY(-50%) rotate(-135deg)
   background:linear-gradient(165deg,#141416 0%,#0F0F11 45%,#17161A 100%);display:none}
 #WEL.on{display:block}
 #WEL .pitch{display:none}
-#WEL{isolation:isolate}#WEL::before{content:'';position:fixed;inset:0;pointer-events:none;background:var(--pattern) center/1100px auto repeat;opacity:.1;z-index:-1}
+#WEL{isolation:isolate}#WEL::before{content:'';position:fixed;inset:0;pointer-events:none;background:var(--pattern) center/1100px auto repeat;opacity:.14;z-index:-1}
 .wl-glow{position:fixed;top:-14%;left:50%;transform:translateX(-50%);width:min(760px,110vw);height:420px;
   background:radial-gradient(ellipse at center,rgba(225,29,72,.26),transparent 70%);pointer-events:none}
 .wl-in{position:relative;max-width:980px;margin:0 auto;padding:0 1.4rem calc(2rem + env(safe-area-inset-bottom))}
@@ -4353,7 +4359,7 @@ body.wb-on #WB{display:block}
 #LS{background:radial-gradient(120% 90% at 50% 0%,#1F1E22 0%,#141416 45%,#0B0B0D 100%)}
 #LS::before{background:radial-gradient(ellipse 55% 40% at 82% -8%,rgba(225,29,72,.26),transparent),radial-gradient(ellipse 45% 40% at 0% 108%,rgba(225,29,72,.16),transparent),radial-gradient(ellipse 30% 30% at 50% 50%,rgba(225,29,72,.10),transparent)}
 #LS .pitch{display:none}
-#LS{isolation:isolate}#LS::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pattern) center/1100px auto repeat;opacity:.2;z-index:-1}
+#LS{isolation:isolate}#LS::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pattern) center/1100px auto repeat;opacity:.28;z-index:-1}
 @keyframes lsPitch{from{transform:scale(1)}to{transform:scale(1.06)}}
 .ls-orb{position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(80px);opacity:.35;pointer-events:none;z-index:0}
 .ls-orb.o1{background:#E11D48;top:-160px;inset-inline-end:-120px;animation:lsOrb 18s ease-in-out infinite alternate}
@@ -4862,7 +4868,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.18-r71</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.18-r72</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -11897,14 +11903,15 @@ var THEME='dark';
 /* persist=true فقط عند اختيار المستخدم صراحةً — لا عند التحميل التلقائي،
    وإلا حُفظ الافتراضي القديم في المتصفح وتغلّب على الافتراضي الجديد. */
 /* ثلاثة أوضاع: ليلي (أسود) ← نهاري (أوف وايت) ← عصري (زيتي + أوف وايت) */
-var THEMES=['dark','light','olive'];
+var THEMES=['dark','light','olive','navy'];
 function applyTheme(t,persist){
   THEME=THEMES.indexOf(t)>-1?t:'dark';
   document.documentElement.setAttribute('data-theme',THEME==='light'?'light':'dark');
   document.documentElement.classList.toggle('t-olive',THEME==='olive');
+  document.documentElement.classList.toggle('t-navy',THEME==='navy');
   if(persist){try{localStorage.setItem('faris_theme_v2',THEME);}catch(e){}}
   var nxt=THEMES[(THEMES.indexOf(THEME)+1)%THEMES.length];
-  var LBL={dark:'الوضع الليلي',light:'الوضع النهاري',olive:'الوضع العصري'},ICN={dark:'moon',light:'sun',olive:'target'};
+  var LBL={dark:'الوضع الليلي',light:'الوضع النهاري',olive:'الوضع العصري',navy:'الوضع التاريخي'},ICN={dark:'moon',light:'sun',olive:'target',navy:'clock'};
   document.querySelectorAll('.thm:not(.lng)').forEach(function(b){
     b.innerHTML='<span class="thm-ic">'+ic(ICN[nxt],16)+'</span><span class="thm-t">'+L(LBL[nxt])+'</span>';
     b.setAttribute('title',L('التبديل إلى '+LBL[nxt]));
@@ -36544,7 +36551,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.18-r71</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.18-r72</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
