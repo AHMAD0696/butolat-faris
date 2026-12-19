@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.18-r74">
+<meta name="build" content="2026.12.18-r75">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -4865,7 +4865,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.18-r74</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.18-r75</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -21261,7 +21261,7 @@ function agSchedSave(){
 }
 /* ---------- صفحات ---------- */
 function rTDAgenda(){AG.ctx='td';AG.host='tdc-agenda';var el=g(AG.host);if(!el)return;
-  var links=(tdAllowed('plans')&&!navHidden('td','plans')?'<button class="btn btn-g btn-sm" onclick="tdP(\'plans\')">'+ic('image',12)+' مكتبة التمارين</button>':'')+(tdAllowed('friendly')&&tdRole()!=='player'&&!navHidden('td','friendly')?'<button class="btn btn-g btn-sm" onclick="tdP(\'friendly\')">'+ic('ball',12)+' سجل الوديات</button>':'');
+  var links='';
   el.innerHTML='<div class="pg-head"><div class="pg-ic">'+ic('cal',21)+'</div><div class="pg-tx"><div class="pg-eb">'+esc(TDACT||'الإدارة الفنية')+'</div><h1>التمارين والمباريات</h1><p>حصص الفئات من فتراتها، والوديات، والفعاليات — في تقويم واحد</p></div>'+(links?'<div class="pg-act">'+links+'</div>':'')+'</div><div id="ag-td-host"></div>';
   AG.host='ag-td-host';agRender();}
 function rNTAgenda(){AG.ctx='nt';AG.host='ntc-agenda';var el=g(AG.host);if(!el)return;
@@ -24537,6 +24537,8 @@ function rTDFriendly(){
     h+='</div>';
   }
   /* ===== الفلاتر: الفرع ← المواليد ← المجموعة ===== */
+  /* أول فتح: إن لم توجد مباريات في الشهر الحالي وتوجد مباريات أخرى ضمن نطاقك — اعرض «الكل» بدل صفحة فارغة */
+  if(!TDFR._auto){TDFR._auto=true;if(!tdFrList().length&&t.friendlies.some(function(f){return gids.indexOf(f.groupId)>=0;})){TDFR.period='all';TDFR.view='list';}}
   var cf=tdCascadeFilter(TDFR,'tdfrf','<div class="fg" style="margin-bottom:0;min-width:140px"><label>الحالة</label>'+tdSel('tdfrf-status',Object.keys(TDFR_ST).map(function(k){return [k,TDFR_ST[k]];}),TDFR.status,'كل الحالات')+'</div>');
   h+=cf.html;
   h+=calBar(TDFR,'tdFr');
@@ -36562,7 +36564,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.18-r74</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.18-r75</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
