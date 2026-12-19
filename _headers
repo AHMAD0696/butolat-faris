@@ -1,11 +1,12 @@
 # Netlify — ضعه في جذر المستودع بجانب index.html (اسم الملف: _headers بلا امتداد)
-# الصفحة وملف الإعدادات يُعاد التحقق منهما في كل زيارة: لا تبقى نسخة قديمة عند المستخدمين بعد الرفع
+# الصفحة يُعاد التحقق منها في كل زيارة: لا تبقى نسخة قديمة عند المستخدمين بعد الرفع
 /index.html
   Cache-Control: no-cache, must-revalidate
 /
   Cache-Control: no-cache, must-revalidate
+# ملف الإعدادات نادر التغيير: يُقرأ من ذاكرة المتصفح 10 دقائق ثم يُحدَّث في الخلفية — يوفّر رحلة شبكة كاملة في كل فتح
 /config.js
-  Cache-Control: no-cache, must-revalidate
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
