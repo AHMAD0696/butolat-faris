@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.22-r81">
+<meta name="build" content="2026.12.22-r82">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -4870,7 +4870,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.22-r81</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.22-r82</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -18876,7 +18876,7 @@ function tdBrPDF(b){
 }
 
 /* ================= اللاعبون ================= */
-var TDPF={branch:'',cat:'',group:'',sub:'',coach:'',showForm:false,edit:'',host:''};
+var TDPF={branch:'',cat:'',group:'',sub:'',coach:'',q:'',showForm:false,edit:'',host:''};
 /* ================= إكمال بيانات اللاعبين =================
    جدول بتحرير مباشر في الصف — لتصحيح الأرقام والهويات بسرعة.
    لا يحذف أي لاعب ولا يخفيه؛ يعرض النقص ويسمح بإصلاحه في مكانه. */
@@ -19132,6 +19132,9 @@ function rTDPlayers(){
   if(TDPF.group)ps=ps.filter(function(x){var pr=tdPlPeriod(x);return pr&&pr.id===TDPF.group;});
   if(TDPF.sub)ps=ps.filter(function(x){return tdSubFilterOK(x,TDPF.sub);});
   if(TDPF.coach)ps=ps.filter(function(x){return tdGroupCoachId(x.groupId)===TDPF.coach;});
+  /* بحث بالاسم أو رقم الجوال أو رقم القميص أو الهوية */
+  var _q=coachKey(TDPF.q||'');
+  if(_q){var _qd=String(TDPF.q).replace(/\D/g,'');ps=ps.filter(function(x){return coachKey(x.name||'').indexOf(_q)>-1||coachKey(x.fullName||'').indexOf(_q)>-1||(_qd.length>=3&&(String(x.phone||'').indexOf(_qd)>-1||String(x.guardPhone||'').indexOf(_qd)>-1||String(x.nid||'').indexOf(_qd)>-1))||(_qd&&String(x.number||'')===_qd);});}
   ps=ps.slice().sort(tdSubCmp);   /* الأولوية للاشتراك النشط */
   var h=tdHead('users','اللاعبون','الملفات الفنية للاعبين وتصنيف حالاتهم',
     (tdRole()==='admin'&&FA.enabled?'<button class="btn btn-o btn-sm" onclick="rxOpen()">'+ic('doc',13)+' استيراد من Excel</button>':'')
@@ -19139,6 +19142,8 @@ function rTDPlayers(){
     +'<span class="pg-chip">'+ps.length+' لاعب</span>');
   /* نموذج إضافة/تعديل */
   if(TDPF.showForm&&tdCanManage())h+=tdPlayerFormHTML();
+  /* بحث سريع */
+  h+='<div class="usearch" style="max-width:1000px;margin-bottom:.7rem">'+ic('search',14)+'<input type="text" id="tdpf-q" placeholder="ابحث باسم اللاعب أو رقم الجوال أو رقم القميص…" value="'+esc(TDPF.q||'')+'" oninput="TDPF.q=this.value;clearTimeout(window._tdpfT);window._tdpfT=setTimeout(function(){var v=g(\'tdpf-q\');var s=v?v.selectionStart:0;rTDPlayers();var n=g(\'tdpf-q\');if(n){n.focus();try{n.setSelectionRange(s,s);}catch(e){}}},250)">'+(TDPF.q?'<button class="uclear" onclick="TDPF.q=\'\';rTDPlayers()">'+ic('x',13)+'</button>':'')+'</div>';
   /* فلاتر */
   h+='<div class="frow tdpf-row" style="max-width:1000px;margin-bottom:.8rem"><div class="fg" style="margin-bottom:0"><label>الفرع</label>'+tdSel('tdpf-branch',brs,TDPF.branch,'كل الفروع')+'</div><div class="fg" style="margin-bottom:0"><label>الفئة</label>'+tdSel('tdpf-cat',tdScopeCats().filter(function(c){return !TDPF.branch||c.branch===TDPF.branch;}).map(function(c){return [c.id,tdCatFull(c)];}),TDPF.cat,'كل الفئات')+'</div><div class="fg" style="margin-bottom:0"><label>الفترة</label>'+tdSel('tdpf-group',(function(){var seen={},out=[];tdScopePlayers().forEach(function(x){if(TDPF.branch&&x.branch!==TDPF.branch)return;if(TDPF.cat&&tdPlCatId(x)!==TDPF.cat)return;var pr=tdPlPeriod(x);if(pr&&!seen[pr.id]){seen[pr.id]=1;out.push(pr);}});return out.sort(function(a,b){return tpMin(a.t1)-tpMin(b.t1)||String(a.days||'').localeCompare(String(b.days||''));}).map(function(pr){return [pr.id,tdPeriodName(pr)+' — '+tdPeriodTime(pr)+(TDPF.branch?'':' • '+pr.branch)];});})(),TDPF.group,'كل الفترات')+'</div>'+tdSubFilterSel('tdpf-sub',TDPF.sub)
     +(tdRole()!=='coach'&&tdRole()!=='player'?'<div class="fg" style="margin-bottom:0"><label>المدرب</label>'+tdSel('tdpf-coach',tdScopeCoaches().filter(function(c){return !TDPF.branch||coachInBranch(c,TDPF.branch);}).map(function(c){return [c.id,c.name];}),TDPF.coach,'كل المدربين')+'</div>':'')+'</div>';
@@ -36652,7 +36657,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.22-r81</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.22-r82</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
