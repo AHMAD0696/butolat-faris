@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.18-r77">
+<meta name="build" content="2026.12.22-r78">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -1037,7 +1037,7 @@ html[data-theme="dark"] .wtab.on{background:var(--red);border-color:var(--red);c
 .sq-ring text{font-size:10.5px;font-weight:800;fill:var(--txt);font-family:inherit}
 .sq-card-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin:.55rem 0 .5rem;min-height:18px}
 .sq-ev{display:inline-flex;align-items:center;gap:.2rem;padding:.2rem .55rem;border-radius:99px;font-size:10px;font-weight:700;background:rgba(201,138,27,.12);color:#9A6A14}
-.sq-card-ft{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:10.5px;color:var(--gray);border-top:1px dashed var(--brd);padding-top:.5rem}
+.sq-card-ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem .5rem;font-size:10.5px;color:var(--gray);border-top:1px dashed var(--brd);padding-top:.5rem}.sq-card-ft>span:first-child{flex:1 1 auto;min-width:0}.sq-card-ft>span:last-child{margin-inline-start:auto;flex-wrap:wrap}
 .sq-card-ft>span{display:inline-flex;align-items:center;gap:.25rem;min-width:0}
 .sq-tg{border:1px solid var(--brd);background:var(--sur);color:var(--gray);font:inherit;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:.2rem;flex:none}
 .sq-tg:hover{border-color:var(--red);color:var(--red)}.sq-tg.on{background:rgba(47,143,91,.12);color:#2F8F5B;border-color:rgba(47,143,91,.3)}
@@ -4867,7 +4867,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.18-r77</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.22-r78</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -17652,6 +17652,19 @@ function tdDayLabel(iso){
 }
 function tdMonthKey(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
 function tdMonthLabel(k){try{var p=k.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('ar',{month:'long',year:'numeric'});}catch(e){return k;}}
+/* ===== التقييم ربع سنوي: الفترة تُخزَّن كأول شهر في الربع (YYYY-01 / 04 / 07 / 10) =====
+   التقييمات القديمة الشهرية تبقى كما هي وتُحسب ضمن ربعها. */
+var TDQ_NAMES=['الربع الأول','الربع الثاني','الربع الثالث','الربع الرابع'];
+function tdQOf(k){var p=String(k||'').split('-');if(p.length<2)return k||'';var m=+p[1]||1;return p[0]+'-'+('0'+(Math.floor((m-1)/3)*3+1)).slice(-2);}
+function tdQKey(d){return tdQOf(tdMonthKey(d||new Date()));}
+function tdQIdx(k){var m=+String(k||'').split('-')[1]||1;return Math.floor((m-1)/3);}
+function tdQLabel(k){var p=String(k||'').split('-');if(p.length<2)return k||'—';var qi=tdQIdx(k),y=p[0];var mn=['يناير','أبريل','يوليو','أكتوبر'],me=['مارس','يونيو','سبتمبر','ديسمبر'];return TDQ_NAMES[qi]+' '+ceN(+y)+' ('+mn[qi]+' – '+me[qi]+')';}
+/* تسمية فترة تقييم: ربع إن كانت على بداية ربع، وإلا شهر (تقييم قديم) */
+function tdEvLabel(k){var m=+String(k||'').split('-')[1];return (m===1||m===4||m===7||m===10)?tdQLabel(k):tdMonthLabel(k);}
+function tdQShift(k,n){var p=String(k).split('-');var d=new Date(+p[0],(+p[1]-1)+n*3,1);return tdQKey(d);}
+function tdQOpts(cur){var out=[],c=tdQKey();for(var i=-5;i<=1;i++){var k=tdQShift(c,i);out.push([k,tdQLabel(k)+(k===c?' — الحالي':'')]);}if(cur&&!out.some(function(o){return o[0]===cur;}))out.unshift([cur,tdEvLabel(cur)]);return out;}
+/* حضور لاعب في ربع كامل — مجموع أشهره الثلاثة */
+function tdAttQ(pid,q){q=tdQOf(q);var p=q.split('-'),n=0,of=0,notes=[];for(var i=0;i<3;i++){var k=p[0]+'-'+('0'+(+p[1]+i)).slice(-2);var a=tdAttOf(pid,k);if(a){n+=a.n;of+=a.of;if(a.note)notes.push(a.note);}}return of?{n:n,of:of,note:notes.join('، ')}:null;}
 function tdSessions(daysKey,monthKey){
   var p=monthKey.split('-'),y=+p[0],m=+p[1]-1;
   var want=daysKey==='stt'?[0,2,4]:[6,1,3];
@@ -17683,7 +17696,7 @@ function tdEvalFinal(ev){
 }
 function tdEvalOf5(ev){return Math.round(tdEvalFinal(ev)/20*10)/10;}
 /* من قُيِّم في فترة: خريطة تُبنى مرة لكل استدعاء بدل البحث في كل التقييمات لكل لاعب (كان O(n×m)) */
-function tdEvaledMap(m){var o={};(TDX().evals||[]).forEach(function(e){if(e.period===m&&tdEvalHasScores(e))o[e.pid]=1;});return o;}
+function tdEvaledMap(m){var q=tdQOf(m),o={};(TDX().evals||[]).forEach(function(e){if(tdQOf(e.period)===q&&tdEvalHasScores(e))o[e.pid]=1;});return o;}
 function tdPlayerEvals(pid){return TDX().evals.filter(function(e){return e.pid===pid;}).sort(function(a,b){return a.period<b.period?-1:1;});}
 function tdEvalBars(ev){
   var h='',mx=evMax(ev);
@@ -18140,7 +18153,7 @@ function rTDFollow(){
       var done=e.recStatus==='done';
       h+='<div class="alert-item"><div class="aic" style="color:'+(done?'var(--green)':'var(--amber)')+'">'+ic(done?'check':'target',15)+'</div>';
       h+='<div style="flex:1"><b style="cursor:pointer" onclick="tdOpenPlayer(\''+e.pid+'\')">'+esc(p?p.name:'—')+'</b> — '+esc(e.rec);
-      h+='<div style="font-size:10px;color:var(--gray);margin-top:2px">'+tdMonthLabel(e.period)+' • '+esc(p?tdGName(p.groupId):'')+' • بواسطة: '+esc(e.by||'—')+(e.recBy?' • نفّذها: '+esc(e.recBy):'')+'</div></div>';
+      h+='<div style="font-size:10px;color:var(--gray);margin-top:2px">'+tdEvLabel(e.period)+' • '+esc(p?tdGName(p.groupId):'')+' • بواسطة: '+esc(e.by||'—')+(e.recBy?' • نفّذها: '+esc(e.recBy):'')+'</div></div>';
       h+=(done?'<span class="badge approved">منفَّذة</span>':'<span class="badge pending">قيد التنفيذ</span>');
       h+='<button class="btn btn-g btn-sm" onclick="tdToggleRec(\''+e.id+'\')">'+(done?'إعادة فتح':'تم التنفيذ')+'</button>';
       h+='</div>';
@@ -18565,7 +18578,7 @@ function rTDHome(){
     h+='<div class="at-wrap" style="margin-bottom:1.4rem"><table class="at"><thead><tr><th>اللاعب</th><th>المجموعة</th>'+(r==='coach'&&tdScopeBranchNames().length<2?'':'<th>الفرع</th>')+'<th>آخر تقييم سابق</th></tr></thead><tbody>';
     late.slice(0,8).forEach(function(p){
       var evs=tdPlayerEvals(p.id);
-      h+='<tr style="cursor:pointer" onclick="tdOpenPlayer(\''+p.id+'\')"><td style="font-weight:700">'+esc(p.name)+playerBadge(p)+'</td><td>'+esc(tdGName(p.groupId))+'</td>'+(r==='coach'&&tdScopeBranchNames().length<2?'':'<td>'+esc(p.branch)+'</td>')+'<td>'+(evs.length?tdMonthLabel(evs[evs.length-1].period)+' — '+tdEvalOf5(evs[evs.length-1])+' / 5':'لم يُقيَّم من قبل')+'</td></tr>';
+      h+='<tr style="cursor:pointer" onclick="tdOpenPlayer(\''+p.id+'\')"><td style="font-weight:700">'+esc(p.name)+playerBadge(p)+'</td><td>'+esc(tdGName(p.groupId))+'</td>'+(r==='coach'&&tdScopeBranchNames().length<2?'':'<td>'+esc(p.branch)+'</td>')+'<td>'+(evs.length?tdEvLabel(evs[evs.length-1].period)+' — '+tdEvalOf5(evs[evs.length-1])+' / 5':'لم يُقيَّم من قبل')+'</td></tr>';
     });
     h+='</tbody></table>'+(late.length>8?'<div style="font-size:11px;color:var(--gray);padding:.5rem">+'+(late.length-8)+' لاعبين آخرين</div>':'')+'</div>';
   }
@@ -18689,7 +18702,7 @@ function rTDBranchOne(b){
     else{
       h+='<div class="at-wrap" style="margin-bottom:1.4rem"><table class="at"><thead><tr><th>اللاعب</th><th>المجموعة</th><th>الفترة</th><th>النتيجة</th><th>الحالة</th></tr></thead><tbody>';
       evs.forEach(function(e){var p=tdPlayer(e.pid);
-        h+='<tr style="cursor:pointer" onclick="tdOpenPlayer(\''+e.pid+'\')"><td style="font-weight:700">'+esc(p?p.name:'—')+'</td><td>'+esc(p?tdGName(p.groupId):'—')+'</td><td>'+tdMonthLabel(e.period)+'</td><td style="font-weight:700;color:var(--red)">'+tdEvalOf5(e)+' / 5</td><td>'+(e.approved?'<span class="badge approved">معتمد</span>':'<span class="badge pending">بالانتظار</span>')+'</td></tr>';});
+        h+='<tr style="cursor:pointer" onclick="tdOpenPlayer(\''+e.pid+'\')"><td style="font-weight:700">'+esc(p?p.name:'—')+'</td><td>'+esc(p?tdGName(p.groupId):'—')+'</td><td>'+tdEvLabel(e.period)+'</td><td style="font-weight:700;color:var(--red)">'+tdEvalOf5(e)+' / 5</td><td>'+(e.approved?'<span class="badge approved">معتمد</span>':'<span class="badge pending">بالانتظار</span>')+'</td></tr>';});
       h+='</tbody></table></div>';
     }
     h+=tdSubHead('آخر الوديات في الفرع');
@@ -21425,7 +21438,7 @@ function rTDPlayerProfile(){
   var rem=sub&&sub.cur&&sub.cur.remain!=null&&sub.cur.remain!==''?+sub.cur.remain:null;
   h+='<div class="pf-kpis">';
   h+='<div class="pf-kpi"><div class="pf-kpi-ic" style="--c:'+sqRateColor(att.rate)+'">'+sqRing(att.rate,sqRateColor(att.rate),52)+'</div><div><b>الحضور</b><small>'+(att.n?(att.monthly?'من ملف الشهر':'آخر '+ceN(att.n)+' حصص: '+ceN(att.present)+' حضور'):'لا حصص مسجّلة')+'</small></div></div>';
-  h+='<div class="pf-kpi"><div class="pf-kpi-ic" style="--c:'+(lastEv?tdEvGrade(lastEv.pct).c:'var(--gray)')+'"><b>'+(lastEv?ceN(lastEv.v):'—')+'</b><small>/5</small></div><div><b>آخر تقييم</b><small>'+(lastEv?tdEvGrade(lastEv.pct).t+' • '+tdMonthLabel(lastEv.period):'لم يُقيَّم بعد')+'</small></div></div>';
+  h+='<div class="pf-kpi"><div class="pf-kpi-ic" style="--c:'+(lastEv?tdEvGrade(lastEv.pct).c:'var(--gray)')+'"><b>'+(lastEv?ceN(lastEv.v):'—')+'</b><small>/5</small></div><div><b>آخر تقييم</b><small>'+(lastEv?tdEvGrade(lastEv.pct).t+' • '+tdEvLabel(lastEv.period):'لم يُقيَّم بعد')+'</small></div></div>';
   h+='<div class="pf-kpi"><div class="pf-kpi-ic" style="--c:'+(rem==null?'var(--gray)':(rem<=2?'#E11D48':(rem<=5?'#C98A1B':'#2F8F5B')))+'"><b>'+(rem==null?'—':ceN(rem))+'</b><small>حصة</small></div><div><b>رصيد الاشتراك</b><small>'+(sub?esc(sub.status)+(sub.cur&&sub.cur.end?' • حتى <bdi class="ltr">'+esc(sub.cur.end)+'</bdi>':''):'بلا اشتراك')+'</small></div></div>';
   h+='<div class="pf-kpi"><div class="pf-kpi-ic" style="--c:'+(att.lastPresent&&sqDays(att.lastPresent)<=10?'#2F8F5B':(att.lastPresent?'#C98A1B':'var(--gray)'))+'">'+ic('clock',22)+'</div><div><b>آخر حضور</b><small>'+(att.lastPresent?sqAgo(att.lastPresent)+' • <bdi class="ltr">'+esc(att.lastPresent)+'</bdi>':(att.total?'لم يحضر في الحصص المسجّلة':'—'))+'</small></div></div>';
   h+='</div>';
@@ -21463,7 +21476,7 @@ function rTDPlayerProfile(){
   else evs.slice().reverse().forEach(function(e,idx){
     var gr=tdEvGrade(tdEvalFinal(e));
     h+='<div class="rform pf-ev'+(idx?' fold':'')+'" style="margin-bottom:.9rem">';
-    h+='<div class="pf-ev-hd" onclick="this.parentNode.classList.toggle(\'fold\')"><div class="pf-ev-sc" style="--c:'+gr.c+'"><b>'+ceN(tdEvalOf5(e))+'</b><small>/5</small></div><div style="flex:1"><div style="font-weight:700;font-size:13px">'+tdMonthLabel(e.period)+'</div><div style="font-size:11px;color:var(--gray)">'+gr.t+' • بواسطة '+esc(e.by||'—')+'</div></div>';
+    h+='<div class="pf-ev-hd" onclick="this.parentNode.classList.toggle(\'fold\')"><div class="pf-ev-sc" style="--c:'+gr.c+'"><b>'+ceN(tdEvalOf5(e))+'</b><small>/5</small></div><div style="flex:1"><div style="font-weight:700;font-size:13px">'+tdEvLabel(e.period)+'</div><div style="font-size:11px;color:var(--gray)">'+gr.t+' • بواسطة '+esc(e.by||'—')+'</div></div>';
     h+='<div style="display:flex;gap:.4rem;align-items:center">'+(e.approved?'<span class="badge approved">معتمد</span>':'<span class="badge pending">بانتظار الاعتماد</span>')
       +(tdRole()==='admin'&&!e.approved?'<button class="btn btn-r btn-sm" onclick="event.stopPropagation();tdApproveEval(\''+e.id+'\',\'player\')">اعتماد</button>':'')
       +(tdRole()==='admin'?'<button class="btn btn-o btn-sm" style="color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();tdDelEval(\''+e.id+'\',\'player\')">'+ic('trash',11)+'</button>':'')+ic('chev-d',14)+'</div>';
@@ -23023,7 +23036,7 @@ function tdJourneyData(pid){
   (nt.matches||[]).forEach(function(mt){if(mt.status!=='done')return;mems.forEach(function(m){if((mt.players||[]).indexOf(m.id)>-1){played++;var s=(mt.stats||{})[m.id]||{};goals+=+s.g||0;assists+=+s.a||0;if(s.g)add(String(mt.dt||'').slice(0,10),'goal','سجّل '+ceN(s.g)+' '+(s.g>1?'أهداف':'هدف')+' ضد '+esc(mt.opp||''),'','ball','#E11D48',2);}});});
   /* ملاحظات الحصص (للطاقم كلها، لولي الأمر ما عُلّم له) */
   var isPar=tdRole()==='player';
-  (t.sessions||[]).forEach(function(s){(s.notes||[]).forEach(function(n){if((n.pids||[]).indexOf(pid)<0)return;if(isPar&&!n.par)return;add(s.date,'note',esc(n.text).slice(0,120),esc(n.by||'')+' • حصة '+esc(tdGName(s.groupId)),'edit','#E11D48',1);});});
+  (t.sessions||[]).forEach(function(s){(s.notes||[]).forEach(function(n){if(isPar)return;if((n.pids||[]).indexOf(pid)<0)return;add(s.date,'note',esc(n.text).slice(0,120),esc(n.by||'')+' • حصة '+esc(tdGName(s.groupId)),'edit','#E11D48',1);});});
   /* ملاحظات المدرب في الملف (الطاقم فقط) */
   if(!isPar)(p.notes||[]).forEach(function(n){add(iso(n.at),'note',esc(n.text).slice(0,120),esc(n.by||''),'info','#8E8A82',1);});
   /* الأهداف */
@@ -23212,8 +23225,7 @@ function fmFoot(){
 /* تخمين اللاعبين المذكورين في النص */
 function fmAddNote(){
   var txt=gv('fm-note');if(!txt){addN('اكتب الملاحظة أولاً','','warn');return;}
-  var pids=[].slice.call(document.querySelectorAll('#fm-chips .fm-chip.on')).map(function(c){return c.dataset.pid;});
-  FM.notes.push({id:uid(),text:txt,pids:pids,par:!!(g('fm-par')&&g('fm-par').checked),at:Date.now(),by:CU.name});
+  FM.notes.push({id:uid(),text:txt,pids:[],par:false,at:Date.now(),by:CU.name});
   fmStopRec();fmDraft();fmRender();
 }
 function fmToggleRec(){
@@ -23356,8 +23368,7 @@ function fmNotesHTML(){
   var h='<div class="fm-note-box">';
   h+='<div class="fm-note-top">'+(sr?'<button type="button" class="fm-mic'+(FM.recOn?' on':'')+'" onclick="fmToggleRec()">'+ic('mic',22)+'<span>'+(FM.recOn?'جارٍ الاستماع… اضغط للإيقاف':'اضغط وتكلّم')+'</span></button>':'<div class="jnote">'+ic('info',12)+' التعرف الصوتي غير متاح في هذا المتصفح — اكتب الملاحظة.</div>')+'</div>';
   h+='<textarea id="fm-note" rows="3" placeholder="مثال: يوسف تحسّن في التمرير، خالد يحتاج تمارين توازن" oninput="fmGuess()"></textarea>';
-  h+='<div class="fm-note-who"><small>اربط باللاعبين:</small><div class="fm-chips" id="fm-chips">'+ps.map(function(p){var nm=String(p.name||'').split(' ');return '<button type="button" class="fm-chip" data-pid="'+p.id+'" onclick="this.classList.toggle(\'on\')">'+esc(nm[0]+' '+(nm[2]||nm[1]||''))+'</button>';}).join('')+'</div></div>';
-  h+='<label class="fm-par"><input type="checkbox" id="fm-par"> تظهر لولي الأمر</label>';
+  h+='<div class="jnote" style="margin:.4rem 0 .6rem">'+ic('lock',11)+' الملاحظات خاصة بالمدرب والإدارة الفنية — ولي الأمر يرى الحضور والغياب فقط.</div>';
   h+='<button type="button" class="btn btn-r" style="width:100%;min-height:46px" onclick="fmAddNote()">'+ic('plus',14)+' إضافة الملاحظة</button>';
   h+='</div>';
   h+='<div class="fg" style="margin-top:.9rem"><label>ملاحظة عامة عن الحصة</label><textarea id="fm-gnote" rows="2" oninput="FM.gnote=this.value;fmDraft()">'+esc(FM.gnote||'')+'</textarea></div>';
@@ -23365,7 +23376,7 @@ function fmNotesHTML(){
     h+='<div class="sub-head" style="margin:.8rem 0 .4rem"><span class="sh-line"></span><h2 style="font-size:12px">ملاحظات الحصة ('+ceN(FM.notes.length)+')</h2></div><div class="fm-notes">';
     FM.notes.slice().reverse().forEach(function(n,i){
       var idx=FM.notes.length-1-i;
-      h+='<div class="fm-nt"><div><div>'+esc(n.text)+'</div><small>'+(n.pids||[]).map(function(id){var p=fmObj(id);return p?esc(String(p.name).split(' ')[0]):'';}).filter(Boolean).join('، ')+(n.par?' • <span style="color:#2F8F5B">لولي الأمر</span>':'')+'</small></div><button type="button" class="ab" style="background:rgba(225,29,72,.08);color:var(--red)" onclick="FM.notes.splice('+idx+',1);fmDraft();fmRender()">'+ic('trash',11)+'</button></div>';
+      h+='<div class="fm-nt"><div><div>'+esc(n.text)+'</div><small>'+(n.pids||[]).map(function(id){var p=fmObj(id);return p?esc(String(p.name).split(' ')[0]):'';}).filter(Boolean).join('، ')+''+'</small></div><button type="button" class="ab" style="background:rgba(225,29,72,.08);color:var(--red)" onclick="FM.notes.splice('+idx+',1);fmDraft();fmRender()">'+ic('trash',11)+'</button></div>';
     });
     h+='</div>';
   }
@@ -23568,7 +23579,7 @@ function tdAttViewHTML(sh,canAdd){
   h+='<div class="at-wrap"><table class="at att-t"><thead><tr><th>اللاعب</th><th>الحضور</th><th>النسبة</th><th>ملاحظة المدرب</th><th>التقييم</th></tr></thead><tbody>';
   ps.sort(function(a,b){return (+(sh.rows[b.id]||{}).n||0)-(+(sh.rows[a.id]||{}).n||0);}).forEach(function(p){
     var r=sh.rows[p.id]||{},n=+r.n||0,pc=Math.round(n/of*100),col=pc>=75?'#2F8F5B':(pc>=50?'var(--amber)':'var(--red)');
-    var ev=TDX().evals.find(function(e){return e.pid===p.id&&e.period===sh.period;});
+    var ev=TDX().evals.find(function(e){return e.pid===p.id&&tdQOf(e.period)===tdQOf(sh.period);});
     h+='<tr><td style="font-weight:700">'+esc(p.name)+'</td><td dir="ltr" style="text-align:var(--ta-s);font-weight:700">'+ceN(n)+' / '+ceN(of)+'</td><td style="font-weight:700;color:'+col+'">'+ceN(pc)+'%</td><td style="font-size:11.5px">'+esc(r.note||'—')+'</td><td>'+(ev?'<span class="badge approved">مقيَّم '+tdEvalOf5(ev)+'/5</span>':'<span class="badge pending">لم يُقيَّم</span>')+'</td></tr>';
   });
   h+='</tbody></table></div>';
@@ -23731,7 +23742,7 @@ function rTDEvals(){
     h+='<div class="ev-sel"><div class="frow" style="grid-template-columns:1fr 1fr 200px;margin-bottom:0">';
     h+='<div class="fg" style="margin-bottom:0"><label>المجموعة *</label>'+tdSel('tdev-g',tdCatOpts(),TDEV.group,'اختر الفئة')+'</div>';
     h+='<div class="fg" style="margin-bottom:0"><label>اللاعب *</label><select id="tdev-p"><option value="">اختر المجموعة أولاً</option></select></div>';
-    h+='<div class="fg" style="margin-bottom:0"><label>فترة التقييم *</label><input type="month" id="tdev-period" value="'+(TDEV.period||tdMonthKey())+'" style="direction:ltr"></div>';
+    h+='<div class="fg" style="margin-bottom:0"><label>فترة التقييم * <small>(ربع سنوي)</small></label>'+tdSel('tdev-period',tdQOpts(TDEV.period),tdQOf(TDEV.period||tdQKey()),'')+'</div>';
     h+='</div></div>';
     /* الملخص الحي */
     h+='<div class="ev-sum">';
@@ -23784,7 +23795,7 @@ function rTDEvals(){
       TDPERS.forEach(function(k){pers+=+e.scores[k[0]]||0;});
       h+='<div class="evc">';
       h+='<div class="uev-top"><div class="evc-av">'+esc(ti(p?p.name:'?'))+'</div>';
-      h+='<div style="flex:1;min-width:0"><div class="evc-nm">'+esc(p?p.name:'—')+'</div><div class="evc-sub">'+esc(p?tdGName(p.groupId):'')+' • '+tdMonthLabel(e.period)+'</div></div>';
+      h+='<div style="flex:1;min-width:0"><div class="evc-nm">'+esc(p?p.name:'—')+'</div><div class="evc-sub">'+esc(p?tdGName(p.groupId):'')+' • '+tdEvLabel(e.period)+'</div></div>';
       h+='<div class="evc-ring" style="background:conic-gradient('+gr.c+' '+(tot*3.6)+'deg,var(--bg) 0)"><span>'+tot+'</span></div></div>';
       h+='<div class="evc-bars">';
       h+='<div class="evc-b"><span>فني</span><i style="width:'+(tech*2)+'%;background:#E11D48"></i><b>'+tech+'/50</b></div>';
@@ -23816,10 +23827,10 @@ function rTDEvals(){
     sg.onchange=function(){TDEV.group=this.value;TDEV.player='';fillP();};
     if(TDEV.group){sg.value=TDEV.group;fillP(TDEV.player);}
     /* حضور مسجَّل سابقاً لهذا اللاعب والشهر يُعبَّأ تلقائياً */
-    var fillAtt=function(){var a=g('tdev-att'),x=g('tdev-attnote'),inf=g('tdev-attinfo');if(!a)return;var pid=gv('tdev-p'),per=gv('tdev-period');var e=pid&&per?tdAttOf(pid,per):null;a.value=e?e.n:'';if(x)x.value=e?(e.note||''):'';
-      if(inf){inf.innerHTML=e?ic('check',12)+' حضور هذا الشهر: <b dir="ltr">'+ceN(e.n)+' / '+ceN(e.of)+'</b> ('+Math.round(e.n/e.of*100)+'%)'+(e.note?' — '+esc(e.note):''):ic('info',12)+' لا حضور مسجَّل لهذا اللاعب في هذا الشهر — سجّله من صفحة «الحضور».';hydrateIcons(inf);}
+    var fillAtt=function(){var a=g('tdev-att'),x=g('tdev-attnote'),inf=g('tdev-attinfo');if(!a)return;var pid=gv('tdev-p'),per=gv('tdev-period');var e=pid&&per?tdAttQ(pid,per):null;a.value=e?e.n:'';if(x)x.value=e?(e.note||''):'';
+      if(inf){inf.innerHTML=e?ic('check',12)+' حضور هذا الربع: <b dir="ltr">'+ceN(e.n)+' / '+ceN(e.of)+'</b> ('+Math.round(e.n/e.of*100)+'%)'+(e.note?' — '+esc(e.note):''):ic('info',12)+' لا حضور مسجَّل لهذا اللاعب في هذا الربع — يُحتسب من حصص وضع الملعب وملفات الحضور.';hydrateIcons(inf);}
       tdEvPaintSum();
-      var gb=g('tdev-goals');if(gb){if(pid&&per){gb.innerHTML=tdGoalsBlockHTML(pid,per);hydrateIcons(gb);tdGoalsBind(pid);}else gb.innerHTML='<div class="jnote" style="margin:0">'+ic('info',12)+' اختر اللاعب والشهر.</div>';}};
+      var gb=g('tdev-goals');if(gb){if(pid&&per){gb.innerHTML=tdGoalsBlockHTML(pid,per);hydrateIcons(gb);tdGoalsBind(pid);}else gb.innerHTML='<div class="jnote" style="margin:0">'+ic('info',12)+' اختر اللاعب والفترة.</div>';}};
     var sp=g('tdev-p');if(sp)sp.onchange=function(){TDEV.player=this.value;fillAtt();};
     var pr=g('tdev-period');if(pr)pr.onchange=function(){TDEV.period=this.value;fillAtt();};
     if(TDEV.player)fillAtt();
@@ -23830,7 +23841,7 @@ function rTDEvals(){
   fpgAdopt(g('tdc-evals'),function(){TDEV.showForm=false;rTDEvals();});
 }
 function tdSaveEval(){
-  var gid=gv('tdev-g'),pid=gv('tdev-p'),period=gv('tdev-period');
+  var gid=gv('tdev-g'),pid=gv('tdev-p'),period=tdQOf(gv('tdev-period'));
   if(!gid||!pid||!period){fl('tdev-err');return;}
   var scores={};
   TDTECH.concat(TDPERS).forEach(function(k){scores[k[0]]=+TDEV.scores[k[0]]||3;});
@@ -23841,8 +23852,8 @@ function tdSaveEval(){
     sv();TDEV.showForm=false;tdEvReset();rTDEvals();fl('tdev-ok');
   };
   /* تقييم ثانٍ لنفس اللاعب في نفس الفترة كان يُضاف بصمت فتتضاعف الحسابات */
-  var ex=TDX().evals.find(function(x){return x.pid===pid&&x.period===period;});
-  if(ex){askConfirm('يوجد تقييم لهذا اللاعب في '+tdMonthLabel(period)+(ex.approved?' (معتمد)':'')+'.\nاستبدال التقييم السابق بهذا؟ يعود بانتظار الاعتماد.',function(){put(ex);},'استبدال');return;}
+  var ex=TDX().evals.find(function(x){return x.pid===pid&&tdQOf(x.period)===period;});
+  if(ex){askConfirm('يوجد تقييم لهذا اللاعب في '+tdEvLabel(period)+(ex.approved?' (معتمد)':'')+'.\nاستبدال التقييم السابق بهذا؟ يعود بانتظار الاعتماد.',function(){put(ex);},'استبدال');return;}
   put(null);
 }
 function tdApproveEval(id,src){
@@ -25302,8 +25313,8 @@ function tdReportData(){
   }else if(type==='evals'){
     head=['اللاعب','الفرع','المجموعة','الفترة','فني /5','شخصي /5','النتيجة /5','الحالة','بواسطة'];
     var _pidR={};ps.forEach(function(p){_pidR[p.id]=1;});
-    t.evals.filter(function(e){return _pidR[e.pid]&&(!m||e.period===m);}).forEach(function(e){var p=tdPlayer(e.pid);
-      rows.push([p?p.name:'—',p?p.branch:'—',p?tdGName(p.groupId):'—',tdMonthLabel(e.period),tdEvalAvg(e,TDTECH),tdEvalAvg(e,TDPERS),tdEvalOf5(e),e.approved?'معتمد':'بالانتظار',e.by||'—']);});
+    t.evals.filter(function(e){return _pidR[e.pid]&&(!m||tdQOf(e.period)===tdQOf(m));}).forEach(function(e){var p=tdPlayer(e.pid);
+      rows.push([p?p.name:'—',p?p.branch:'—',p?tdGName(p.groupId):'—',tdEvLabel(e.period),tdEvalAvg(e,TDTECH),tdEvalAvg(e,TDPERS),tdEvalOf5(e),e.approved?'معتمد':'بالانتظار',e.by||'—']);});
   }else if(type==='dev'){
     head=['اللاعب','الفرع','عدد التقييمات','أول تقييم','آخر تقييم','التطور'];
     ps.forEach(function(p){var evs=tdPlayerEvals(p.id);if(!evs.length){rows.push([p.name,p.branch,0,'—','—','—']);return;}
@@ -31819,7 +31830,7 @@ function cmpBranch(bn,m){
   }
   var sheets=(t.attend||[]).filter(function(sh){return gids.indexOf(sh.groupId)>-1&&sh.period===m;});
   if(sheets.length){var sum=0,n=0;sheets.forEach(function(sh){var st=tdAttStats(sh);if(st.n){sum+=st.avg;n++;}});if(n)o.att=Math.round(sum/n);}
-  var evs=(t.evals||[]).filter(function(e){return e.period===m&&ps.some(function(p){return p.id===e.pid;});});
+  var evs=(t.evals||[]).filter(function(e){return tdQOf(e.period)===tdQOf(m)&&ps.some(function(p){return p.id===e.pid;});});
   if(evs.length)o.evalAvg=Math.round(evs.reduce(function(s,e){return s+tdEvalOf5(e);},0)/evs.length*10)/10;
   try{
     var cy=(typeof ceActiveCycle==='function')?ceActiveCycle():null;
@@ -31902,7 +31913,7 @@ function ceAutoKPI(coachId,m){
   parts.push({k:'evalDone',l:'التزام التقييم',v:evalDone,ic:'star'});
   /* ٤ تطور تقييمات لاعبيه خلال ٣ أشهر: الفرق يُحوَّل إلى ٠–١٠٠ (لا تغيّر = ٥٠) */
   var p3=cmpPrevMonth(cmpPrevMonth(cmpPrevMonth(m))),ds=[];
-  ps.forEach(function(p){var e1=(t.evals||[]).find(function(e){return e.pid===p.id&&e.period===m;}),e0=(t.evals||[]).find(function(e){return e.pid===p.id&&e.period===p3;});if(e1&&e0)ds.push(tdEvalOf5(e1)-tdEvalOf5(e0));});
+  ps.forEach(function(p){var e1=(t.evals||[]).find(function(e){return e.pid===p.id&&tdQOf(e.period)===tdQOf(m);}),e0=(t.evals||[]).find(function(e){return e.pid===p.id&&tdQOf(e.period)===tdQOf(p3);});if(e1&&e0)ds.push(tdEvalOf5(e1)-tdEvalOf5(e0));});
   var improve=ds.length?Math.round(Math.max(0,Math.min(100,50+(ds.reduce(function(a,b){return a+b;},0)/ds.length)*50))):null;
   parts.push({k:'improve',l:'تطور لاعبيه',v:improve,ic:'chart',hint:ds.length?ceN(ds.length)+' لاعباً قورن تقييمه بما قبل ٣ أشهر':'لا مقارنة متاحة بعد'});
   /* ٥ انتظام التحضير: الحصص المسجّلة في يومها */
@@ -36575,7 +36586,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.18-r77</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.22-r78</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
