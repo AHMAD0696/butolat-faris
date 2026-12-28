@@ -7,6 +7,11 @@
 # ملف الإعدادات نادر التغيير: يُقرأ من ذاكرة المتصفح 10 دقائق ثم يُحدَّث في الخلفية — يوفّر رحلة شبكة كاملة في كل فتح
 /config.js
   Cache-Control: public, max-age=600, stale-while-revalidate=86400
+# مكتبة تمارين فارس: المحرّك والمكتبة يُحمَّلان عند الحاجة فقط ويُحفظان ساعة ثم يُحدَّثان في الخلفية
+/drills-player.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drills.v1.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN

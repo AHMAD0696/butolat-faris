@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.24-r86">
+<meta name="build" content="2026.12.28-r88">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -4736,6 +4736,193 @@ body.wb-on #WB{display:block}
   .adb-cs-row select::before{content:attr(data-l)}
   .adb-cs-sum{white-space:normal}
 }
+
+/* ===== مكتبة تمارين فارس ===== */
+.lib-choose{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.4rem 0 .8rem}
+.lib-opt{background:var(--sur);border:1.5px solid var(--brd);border-radius:16px;padding:1rem .9rem;text-align:center;cursor:pointer;font-family:inherit;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:.35rem;transition:.15s}
+.lib-opt b{font-size:14px}.lib-opt small{font-size:11px;color:var(--gray);line-height:1.5}.lib-opt .lo-ic{width:46px;height:46px;border-radius:14px;background:rgba(225,29,72,.12);color:var(--red);display:flex;align-items:center;justify-content:center}
+.lib-opt-f{border-color:var(--red)}.lib-opt-f .lo-ic{background:var(--red);color:#fff}.lib-opt:hover{transform:translateY(-1px);border-color:var(--red)}
+.lib-ph{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-bottom:.8rem}
+.lib-phb{background:var(--sur);border:1.5px solid var(--brd);border-radius:12px;padding:.5rem .3rem;cursor:pointer;font-family:inherit;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:1px;border-top:4px solid var(--c)}
+.lib-phb b{font-size:15px}.lib-phb span{font-size:11.5px;font-weight:700}.lib-phb small{font-size:9.5px;color:var(--gray)}.lib-phb.on{background:var(--c);color:#fff;border-color:var(--c)}.lib-phb.on small{color:rgba(255,255,255,.85)}
+.lib-types{display:flex;gap:.35rem;flex-wrap:wrap}.chip-t{background:var(--sur);border:1px solid var(--brd);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--txt)}.chip-t b{color:var(--gray);font-weight:600;margin-inline-start:3px}.chip-t.on{background:var(--red);border-color:var(--red);color:#fff}.chip-t.on b{color:#fff}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+.lib-card{background:var(--sur);border:1px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s}.lib-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.lib-th{aspect-ratio:3/2;background:#7CB24A}.lib-th img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-b{padding:.6rem .75rem .7rem}.lib-t{font-weight:800;font-size:13px;margin-bottom:4px}.lib-m{display:flex;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--gray);align-items:center}.lib-int{display:flex;justify-content:space-between;align-items:center;margin-top:5px}.lib-int small{font-family:Menlo,Consolas,monospace;font-size:9.5px;color:var(--gray);direction:ltr}
+.lib-dots{display:inline-flex;gap:2px;vertical-align:middle}.lib-dots i{width:7px;height:7px;border-radius:50%;background:var(--brd);display:inline-block}.lib-dots i.on{background:var(--red)}
+.lib-show h2{margin:2px 0 0;font-size:20px}.lib-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;margin-bottom:.5rem}.lib-chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}.lib-chips .chip{background:var(--sur);border:1px solid var(--brd);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700}
+.lib-lv{display:flex;gap:.4rem;align-items:center;margin:.7rem 0;flex-wrap:wrap;font-size:12px}.lib-lv .lv{background:var(--sur);border:1px solid var(--brd);border-radius:999px;padding:5px 12px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;color:var(--txt)}.lib-lv .lv.on{background:#121214;color:#fff;border-color:#121214}
+.lib-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem}.lib-ol,.lib-ul{margin:0;padding:0 1.1rem 0 0;font-size:12.5px;line-height:1.7}.lib-two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.lib-two .box{background:var(--sur);border:1px solid var(--brd);border-radius:10px;padding:.5rem .7rem;font-size:12px;line-height:1.6}.lib-two .box b{color:var(--red)}
+.lib-eq{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem}.chip-eq{background:var(--sur);border:1px solid var(--brd);border-radius:8px;padding:3px 8px;font-size:11px}.chip-eq b{color:var(--red)}.chip-eq small{color:var(--gray)}
+.lib-sum{display:grid;grid-template-columns:150px 1fr;gap:.8rem;background:var(--sur);border:1.5px solid var(--red);border-radius:14px;padding:.7rem;margin-bottom:.9rem;align-items:start}.lib-sum img{width:100%;border-radius:10px;display:block}
+.lib-badge{display:inline-flex;align-items:center;gap:4px;background:#121214;color:#fff;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:700}
+@media(max-width:640px){.lib-ph{grid-template-columns:repeat(3,1fr)}.lib-cols{grid-template-columns:1fr}.lib-sum{grid-template-columns:110px 1fr}.lib-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:400px){.lib-grid{grid-template-columns:1fr}}
+
+/* ===== مقاسات الجوال (r87): تصغير الأيقونات وصناديقها والأزرار — آخر كتلة في الأنماط لتتقدم على كل ما قبلها ===== */
+@media(max-width:640px){
+  .pg-head{gap:.6rem;padding-bottom:.8rem;margin-bottom:1rem}
+  .pg-ic{border-radius:10px}
+  .pg-tx h1{font-size:1rem}
+  .pg-tx p{font-size:11px}
+  .btn,.btn-sm,.wtab,.ab,.uchip,.brchip,.ltab,.atab,.nl,.sb-l{min-height:40px}
+  .btn-sm{min-height:36px;padding:0 .7rem;font-size:12px;border-radius:10px}
+  .btn svg{width:14px;height:14px}
+  .btn-sm svg{width:12px;height:12px}
+  .pg-head .pg-acts .btn{border-radius:10px}
+  .pg-chip{min-height:30px;font-size:11px;padding:0 .6rem}
+  input,select,textarea{min-height:42px}
+  .fxi{min-height:42px;padding:9px 11px}
+  .hmb span{width:18px}
+  .ce-ring svg,.evc-ring svg{width:100%;height:100%}
+  .uav{font-size:20px}.ce-av{font-size:18px}.tdp-av{font-size:15px}.pf-av{font-size:24px}
+  .empty svg{width:26px;height:26px}
+  .dc-empty svg,.ag-empty svg{width:18px;height:18px}
+  .pg-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .pg-ic>svg,.pg-ic svg:first-child{width:17px;height:17px}
+  .hmb{width:40px;height:40px;min-width:40px;min-height:40px}
+  .mnav-btn{width:36px;height:36px;min-width:36px;min-height:36px}
+  .nbtn{width:32px;height:32px;min-width:32px;min-height:32px}
+  .nbtn>svg,.nbtn svg:first-child{width:16px;height:16px}
+  .wlc-av{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .fh-ic{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .fh-ic>svg,.fh-ic svg:first-child{width:20px;height:20px}
+  .xhero-ic{width:38px;height:38px;min-width:38px;min-height:38px;flex-shrink:0}
+  .xhero-ic>svg,.xhero-ic svg:first-child{width:19px;height:19px}
+  .sq-hero-ic{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .sq-hero-ic>svg,.sq-hero-ic svg:first-child{width:20px;height:20px}
+  .sq-grp-ic{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .sq-grp-ic>svg,.sq-grp-ic svg:first-child{width:15px;height:15px}
+  .tdp-av{width:44px;height:44px;min-width:44px;min-height:44px;flex-shrink:0}
+  .ce-av{width:52px;height:52px;min-width:52px;min-height:52px;flex-shrink:0}
+  .ce-ring{width:84px;height:84px;min-width:84px;min-height:84px;flex-shrink:0}
+  .evc-ring{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .evc-av{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ev-hd-ic{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .ev-hd-ic>svg,.ev-hd-ic svg:first-child{width:18px;height:18px}
+  .ev-s{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ev-s>svg,.ev-s svg:first-child{width:17px;height:17px}
+  .qa-ic{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .qa-ic>svg,.qa-ic svg:first-child{width:16px;height:16px}
+  .dc-ic{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .dc-ic>svg,.dc-ic svg:first-child{width:15px;height:15px}
+  .cb-ic{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .cb-ic>svg,.cb-ic svg:first-child{width:15px;height:15px}
+  .pf-av{width:72px;height:72px;min-width:72px;min-height:72px;flex-shrink:0}
+  .pf-kpi-ic{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .pf-kpi-ic>svg,.pf-kpi-ic svg:first-child{width:20px;height:20px}
+  .pf-ev-sc{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .pf-ev-sc>svg,.pf-ev-sc svg:first-child{width:20px;height:20px}
+  .acc-av{width:42px;height:42px;min-width:42px;min-height:42px;flex-shrink:0}
+  .pt-av{width:42px;height:42px;min-width:42px;min-height:42px;flex-shrink:0}
+  .cf-ic{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .cf-ic>svg,.cf-ic svg:first-child{width:20px;height:20px}
+  .fpg-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .fpg-ic>svg,.fpg-ic svg:first-child{width:17px;height:17px}
+  .agd-ic{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .agd-ic>svg,.agd-ic svg:first-child{width:18px;height:18px}
+  .evd-ic{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .evd-ic>svg,.evd-ic svg:first-child{width:18px;height:18px}
+  .agd-x{width:32px;height:32px;min-width:32px;min-height:32px}
+  .agd-x>svg,.agd-x svg:first-child{width:16px;height:16px}
+  .evd-x{width:32px;height:32px;min-width:32px;min-height:32px}
+  .evd-x>svg,.evd-x svg:first-child{width:16px;height:16px}
+  .bank-tab-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .bank-tab-ic>svg,.bank-tab-ic svg:first-child{width:17px;height:17px}
+  .bank-m-l{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .bank-m-l>svg,.bank-m-l svg:first-child{width:16px;height:16px}
+  .ntt-ic{width:46px;height:46px;min-width:46px;min-height:46px;flex-shrink:0}
+  .ntt-ic>svg,.ntt-ic svg:first-child{width:23px;height:23px}
+  .ntt2-logo{width:48px;height:48px;min-width:48px;min-height:48px;flex-shrink:0}
+  .ntt2-crown{width:48px;height:48px;min-width:48px;min-height:48px;flex-shrink:0}
+  .ntt2-crown>svg,.ntt2-crown svg:first-child{width:24px;height:24px}
+  .ntp-av{width:52px;height:52px;min-width:52px;min-height:52px;flex-shrink:0}
+  .ntw-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ntw-ic>svg,.ntw-ic svg:first-child{width:17px;height:17px}
+  .ntr-ic{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .ntr-ic>svg,.ntr-ic svg:first-child{width:16px;height:16px}
+  .ntr-fic{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .ntr-fic>svg,.ntr-fic svg:first-child{width:15px;height:15px}
+  .ntp-call-i{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .ntp-call-i>svg,.ntp-call-i svg:first-child{width:15px;height:15px}
+  .adpl-hero-av{width:56px;height:56px;min-width:56px;min-height:56px;flex-shrink:0}
+  .prof-av{width:52px;height:52px;min-width:52px;min-height:52px;flex-shrink:0}
+  .adb-ic{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .adb-ic>svg,.adb-ic svg:first-child{width:15px;height:15px}
+  .adx-ic{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .adx-ic>svg,.adx-ic svg:first-child{width:15px;height:15px}
+  .wl-card-ic{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .wl-card-ic>svg,.wl-card-ic svg:first-child{width:16px;height:16px}
+  .wl-st2-i{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .wl-st2-i>svg,.wl-st2-i svg:first-child{width:17px;height:17px}
+  .wl-st3-i{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .wl-st3-i>svg,.wl-st3-i svg:first-child{width:15px;height:15px}
+  .wl-wc-ic{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .wl-wc-ic>svg,.wl-wc-ic svg:first-child{width:18px;height:18px}
+  .wl-cue{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .wl-cue>svg,.wl-cue svg:first-child{width:16px;height:16px}
+  .wl-wa{width:46px;height:46px;min-width:46px;min-height:46px;flex-shrink:0}
+  .wl-wa>svg,.wl-wa svg:first-child{width:23px;height:23px}
+  .ts2-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ts2-ic>svg,.ts2-ic svg:first-child{width:17px;height:17px}
+  .ts2-lg{width:44px;height:44px;min-width:44px;min-height:44px;flex-shrink:0}
+  .ts2-tb{width:36px;height:36px;min-width:36px;min-height:36px}
+  .ts2-tb>svg,.ts2-tb svg:first-child{width:18px;height:18px}
+  .ts2-rs-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ts2-rs-ic>svg,.ts2-rs-ic svg:first-child{width:17px;height:17px}
+  .mvp-ic{width:46px;height:46px;min-width:46px;min-height:46px;flex-shrink:0}
+  .mvp-ic>svg,.mvp-ic svg:first-child{width:23px;height:23px}
+  .mvp-av{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ch-g-av{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .ce-ax-ic{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .ce-ax-ic>svg,.ce-ax-ic svg:first-child{width:16px;height:16px}
+  .ce-ax-v{width:38px;height:38px;min-width:38px;min-height:38px;flex-shrink:0}
+  .ce-ax-v>svg,.ce-ax-v svg:first-child{width:19px;height:19px}
+  .ce-hb-t{width:34px;height:34px;min-width:34px;min-height:34px}
+  .ce-hb-t>svg,.ce-hb-t svg:first-child{width:17px;height:17px}
+  .ce-rec-b{width:38px;height:38px;min-width:38px;min-height:38px}
+  .ce-rec-b>svg,.ce-rec-b svg:first-child{width:19px;height:19px}
+  .ce2-fic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .ce2-fic>svg,.ce2-fic svg:first-child{width:17px;height:17px}
+  .tr-hero{width:48px;height:48px;min-width:48px;min-height:48px;flex-shrink:0}
+  .uav{width:56px;height:56px;min-width:56px;min-height:56px;flex-shrink:0}
+  .uav2{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .av{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .pav{width:38px;height:38px;min-width:38px;min-height:38px;flex-shrink:0}
+  .aptd-ic{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .aptd-ic>svg,.aptd-ic svg:first-child{width:16px;height:16px}
+  .del-btn{width:34px;height:34px;min-width:34px;min-height:34px}
+  .del-btn>svg,.del-btn svg:first-child{width:17px;height:17px}
+  .fx-lg{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .fx-lg>svg,.fx-lg svg:first-child{width:18px;height:18px}
+  .jr-cta-ic{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .jr-cta-ic>svg,.jr-cta-ic svg:first-child{width:17px;height:17px}
+  .bio-ic{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .bio-ic>svg,.bio-ic svg:first-child{width:18px;height:18px}
+  .att-file-ic{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .att-file-ic>svg,.att-file-ic svg:first-child{width:18px;height:18px}
+  .cont-icon{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .cont-icon>svg,.cont-icon svg:first-child{width:16px;height:16px}
+  .flg{width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0}
+  .wb-logo{width:72px;height:72px;min-width:72px;min-height:72px;flex-shrink:0}
+  .wb-co-av{width:46px;height:46px;min-width:46px;min-height:46px;flex-shrink:0}
+  .wb-back{width:34px;height:34px;min-width:34px;min-height:34px}
+  .wb-back>svg,.wb-back svg:first-child{width:17px;height:17px}
+  .dlead-av{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .ms-mvpic{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .ms-mvpic>svg,.ms-mvpic svg:first-child{width:16px;height:16px}
+  .fm-p-st{width:30px;height:30px;min-width:30px;min-height:30px;flex-shrink:0}
+  .fm-p-st>svg,.fm-p-st svg:first-child{width:15px;height:15px}
+  .fm-x{width:34px;height:34px;min-width:34px;min-height:34px}
+  .fm-x>svg,.fm-x svg:first-child{width:17px;height:17px}
+  .img-prev{width:48px;height:48px;min-width:48px;min-height:48px;flex-shrink:0}
+  .ric{width:32px;height:32px;min-width:32px;min-height:32px;flex-shrink:0}
+  .ric>svg,.ric svg:first-child{width:16px;height:16px}
+  .lg{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
+  .tdst-gi{width:34px;height:34px;min-width:34px;min-height:34px;flex-shrink:0}
+  .tdst-gi>svg,.tdst-gi svg:first-child{width:17px;height:17px}
+}
 </style>
 <script>
 /* ===== شبكة أمان مبكرة: تعمل حتى لو فشل السكربت الرئيسي ===== */
@@ -4887,7 +5074,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.24-r86</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.28-r88</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -17839,7 +18026,7 @@ function tdPickBranch(bn){
   var _after=(typeof TD_AFTER_PICK!=='undefined'&&TD_AFTER_PICK)||'';TD_AFTER_PICK='';
   buildTDNav();tdP(tdRole()==='player'?'journey':(_after||'home'));
   logA('دخول الإدارة الفنية — '+bn,'whistle','#E11D48',true);
-  setTimeout(function(){try{tourStart(false);}catch(e){}},900);
+  setTimeout(function(){try{tourStart(false);}catch(e){}},900);setTimeout(function(){try{libWarm();}catch(e){}},1500);
 }
 function tdSwitchBranch(){
   if(tdMyBranches().length<2){tdBack();return;}
@@ -17874,7 +18061,7 @@ function enterTD(){
   TDACT=_brs[0]||'';document.body.classList.remove('td-pick');tdApplyHead();
   buildTDNav();tdP('home');
   logA('دخول الإدارة الفنية'+(TDACT?' — '+TDACT:''),'whistle','#E11D48',true);
-  setTimeout(function(){try{tourStart(false);}catch(e){}},900);
+  setTimeout(function(){try{tourStart(false);}catch(e){}},900);setTimeout(function(){try{libWarm();}catch(e){}},1500);
 }
 function tdBack(){document.body.classList.remove('td-pick');g('TD').style.display='none';showTS();}
 function tdP(pg){
@@ -21188,7 +21375,7 @@ function agPlan(key){
 function tdPlanForSess(gid,date){
   if(!gid||!date)return;
   var ex=(TDX().plans||[]).find(function(p){return p.groupId===gid&&tdPlanDate(p)===date;});
-  TDPL.pre={gid:gid,date:date};TDPL.ret='agenda';TDPL.edit=ex?ex.id:'';TDPL.showForm=true;tdP('plans');
+  TDPL.pre={gid:gid,date:date};TDPL.ret='agenda';TDPL.edit=ex?ex.id:'';TDPL.showForm=true;TDPL.lib=null;TDPL.mode='';tdP('plans');
 }
 function agOvStore(){return AG.ctx==='nt'?(NTX().sessOv=NTX().sessOv||{}):(TDX().sessOv=TDX().sessOv||{});}
 function agXStore(){if(AG.ctx==='nt'){if(!NTX().sessExtra)NTX().sessExtra=[];return NTX().sessExtra;}if(!TDX().sessExtra)TDX().sessExtra=[];return TDX().sessExtra;}
@@ -23985,7 +24172,7 @@ function tdPlToday(){TDPL.ref=new Date().toISOString();rTDPlans();}
 function tdPlJump(y,m,pr){TDPL.ref=new Date(y,m,1).toISOString();TDPL.period=pr;rTDPlans();}
 function tdPlFocus(id){tdPlOpen(id);}
 function tdPlOpen(id){var pl=TDX().plans.find(function(x){return x.id===id;});if(!pl)return;var gg=tdGroup(pl.groupId);
-  var acts='<button class="btn btn-r btn-sm" onclick="tdDrlOpen(\''+pl.id+'\')">'+ic('doc',12)+' نموذج التمرين PDF / صورة</button>'+(tdPlCanEdit(pl)?'<button class="btn btn-o btn-sm" onclick="xViewClose();tdEditPlan(\''+pl.id+'\')">'+ic('edit',12)+' تعديل</button><button class="btn btn-g btn-sm" style="color:var(--red)" onclick="tdDelPlan(\''+pl.id+'\')">'+ic('trash',12)+' حذف</button>':'');
+  var acts=((!pl.lib||libCanExport())?'<button class="btn btn-r btn-sm" onclick="tdDrlOpen(\''+pl.id+'\')">'+ic('doc',12)+' نموذج التمرين PDF / صورة</button>':'')+(tdPlCanEdit(pl)?'<button class="btn btn-o btn-sm" onclick="xViewClose();tdEditPlan(\''+pl.id+'\')">'+ic('edit',12)+' تعديل</button><button class="btn btn-g btn-sm" style="color:var(--red)" onclick="tdDelPlan(\''+pl.id+'\')">'+ic('trash',12)+' حذف</button>':'');
   var _tm=tdPlTimeOf(pl);
   xDrillView(pl,[['cal',tdDayLabel(tdPlanDate(pl))+(_tm.t1?' • '+fmtRange12(_tm.t1,_tm.t2):'')],['users',tdGName(pl.groupId)]].concat(gg&&gg.branch?[['pin',gg.branch]]:[]).concat(tdGroupCoachName(pl.groupId)?[['whistle',tdGroupCoachName(pl.groupId)]]:[]),acts);}
 function tdPlList(){
@@ -24009,7 +24196,7 @@ function tdPlCanEdit(pl){
   if(r==='coach'){var me=ACL.me(),gg=tdGroup(pl.groupId);if(me&&gg&&(gg.coachId===me.id||(ACL.ownsGroup&&ACL.ownsGroup(me,gg))))return true;}
   return pl.by===CU.name;
 }
-function tdEditPlan(id){TDPL.edit=id;TDPL.pre=null;TDPL.ret='';TDPL.showForm=true;rTDPlans();}
+function tdEditPlan(id){TDPL.edit=id;TDPL.pre=null;TDPL.ret='';TDPL.showForm=true;TDPL.lib=null;TDPL.mode='';rTDPlans();}
 function rTDPlans(){
   var t=TDX(),gs=tdScopeGroups();
   var gids=gs.map(function(x){return x.id;});
@@ -24022,8 +24209,26 @@ function rTDPlans(){
   var ed=TDPL.edit?(t.plans||[]).find(function(x){return x.id===TDPL.edit;}):null;
   var pre=TDPL.pre&&tdGroup(TDPL.pre.gid)?TDPL.pre:null,preG=pre?tdGroup(pre.gid):null;
   if(TDPL.edit&&(!ed||!tdPlCanEdit(ed))){TDPL.edit='';TDPL.showForm=false;ed=null;}
-  if(TDPL.showForm&&(canAdd||ed)){
+  var libMode=(TDPL.lib||(ed&&ed.lib))?'lib':((!ed&&libOn()&&TDPL.mode!=='own')?'choose':'own');
+  if(TDPL.showForm&&(canAdd||ed)&&libMode==='choose'){
+    h+='<div class="rform" style="max-width:640px;margin-bottom:1.4rem" data-fpg="'+(pre?'تفاصيل الحصة':'تمرين جديد')+'" data-fpg-ic="image" data-fpg-sub="اختر: تمرين من مكتبة فارس أو تمرين خاص">';
+    if(pre)h+='<div class="jnote" style="margin-bottom:.8rem">'+ic('cal',12)+' <b>'+esc(preG.name)+'</b> — '+esc(tdDayLabel(pre.date))+'</div>';
+    h+=libChooserHTML('td',pre?pre.gid:'');
+    h+='<div class="xacts"><button class="btn btn-g" onclick="'+(TDPL.ret==='agenda'?'tdPlBack()':'fpgBack()')+'">'+(TDPL.ret==='agenda'?'رجوع للتقويم':'إلغاء')+'</button></div></div>';
+  }else if(TDPL.showForm&&(canAdd||ed)&&libMode==='lib'){
+    var libRef=TDPL.lib||ed.lib;
+    h+='<div class="rform" style="max-width:640px;margin-bottom:1.4rem" data-fpg="'+(ed?'تعديل الحصة':(pre?'تفاصيل الحصة':'تمرين من مكتبة فارس'))+'" data-fpg-ic="doc" data-fpg-sub="تمرين من مكتبة فارس — يُعرض للاعب وولي الأمر من المكتبة">';
+    if(pre){h+='<div class="jnote" style="margin-bottom:.8rem">'+ic('cal',12)+' <b>'+esc(preG.name)+'</b> — '+esc(tdDayLabel(pre.date))+'</div><input type="hidden" id="tdpl-g" value="'+esc(pre.gid)+'"><input type="hidden" id="tdpl-d" value="'+esc(pre.date)+'">';}
+    else{h+='<div class="frow"><div class="fg"><label>المجموعة *</label>'+tdSel('tdpl-g',tdCatOpts(),ed?ed.groupId:(TDPL.group||''),'اختر الفئة')+'</div><div class="fg"><label>تاريخ الحصة *</label><input type="date" id="tdpl-d" value="'+(ed?esc(tdPlanDate(ed)):calISO(calD(TDPL.ref)||new Date()))+'" style="direction:ltr"></div></div>';}
+    var tmL=tdPlTimeOf(ed||{groupId:pre?pre.gid:'',date:pre?pre.date:''});
+    h+='<div class="frow"><div class="fg"><label>من</label><input type="time" id="tdpl-t1" value="'+esc(tmL.t1||'')+'" style="direction:ltr"></div><div class="fg"><label>إلى</label><input type="time" id="tdpl-t2" value="'+esc(tmL.t2||'')+'" style="direction:ltr"></div></div>';
+    h+=libSummaryHTML(libRef,'tdPl');
+    h+='<div class="fg">'+xInp('tdpl-notes','ملاحظات للاعبين',ed?ed.notes||'':'','اختياري')+'</div>';
+    h+='<div class="xacts"><button class="btn btn-r" onclick="tdSavePlan()">'+ic('check',13)+(ed?' حفظ التعديل':' حفظ في الحصة')+'</button><button class="btn btn-g" onclick="'+(TDPL.ret==='agenda'?'tdPlBack()':'fpgBack()')+'">'+(TDPL.ret==='agenda'?'لاحقاً — رجوع للتقويم':'إلغاء')+'</button></div>';
+    h+='<div class="msg ok" id="tdpl-ok">تم الحفظ</div><div class="msg err" id="tdpl-err">أكمل: المجموعة وتاريخ الحصة</div></div>';
+  }else if(TDPL.showForm&&(canAdd||ed)){
     h+='<div class="rform" style="max-width:640px;margin-bottom:1.4rem" data-fpg="'+(ed?'تعديل التمرين':(pre?'تفاصيل الحصة':'تمرين جديد'))+'" data-fpg-ic="image" data-fpg-sub="يظهر في تقويم المجموعة ويستطيع اللاعب وولي الأمر عرضه">';
+    if(!ed&&libOn())h+='<div style="margin-bottom:.6rem"><button class="btn btn-g btn-sm" onclick="TDPL.mode=\'\';rTDPlans()">'+ic('chevron',12)+' رجوع لاختيار نوع التمرين</button></div>';
     if(pre){
       /* الحصة مثبّتة: جاءت من التقويم */
       h+='<div class="jnote" style="margin-bottom:.8rem">'+ic('cal',12)+' <b>'+esc(preG.name)+'</b> — '+esc(tdDayLabel(pre.date))+' <small style="color:var(--gray)">(تفاصيل هذه الحصة في التقويم)</small></div>';
@@ -24133,16 +24338,24 @@ function tdPlDayHint(){
   hydrateIcons(el);
 }
 function tdSavePlan(){
-  var gid=gv('tdpl-g'),m=gv('tdpl-d'),title=gv('tdpl-title'),desc=gv('tdpl-desc'),kind=bankKindVal('tdpl-kind');
-  if(!gid||!m||!title||!desc||!kind||!(gv('tdpl-img')||gv('tdpl-video'))){fl('tdpl-err');return;}
-  var data={groupId:gid,date:m,month:m.slice(0,7),title:title,img:gv('tdpl-img'),video:gv('tdpl-video'),desc:desc,goals:gv('tdpl-goals'),dur:gv('tdpl-dur'),notes:gv('tdpl-notes'),t1:gv('tdpl-t1'),t2:gv('tdpl-t2'),kind:kind};
+  var gid=gv('tdpl-g'),m=gv('tdpl-d');
   var ex=TDPL.edit?TDX().plans.find(function(x){return x.id===TDPL.edit;}):null;
+  var libRef=TDPL.lib||(ex&&ex.lib);var data,title;
+  if(libRef){
+    if(!gid||!m){fl('tdpl-err');return;}
+    var ld=(window.FDP&&FDP.lib)?libPlanData(libRef):null;if(!ld){svWarn('المكتبة غير محمّلة — أعد المحاولة');return;}
+    data=Object.assign({groupId:gid,date:m,month:m.slice(0,7),notes:gv('tdpl-notes'),t1:gv('tdpl-t1'),t2:gv('tdpl-t2')},ld);title=data.title;
+  }else{
+    title=gv('tdpl-title');var desc=gv('tdpl-desc'),kind=bankKindVal('tdpl-kind');
+    if(!gid||!m||!title||!desc||!kind||!(gv('tdpl-img')||gv('tdpl-video'))){fl('tdpl-err');return;}
+    data={groupId:gid,date:m,month:m.slice(0,7),title:title,img:gv('tdpl-img'),video:gv('tdpl-video'),desc:desc,goals:gv('tdpl-goals'),dur:gv('tdpl-dur'),notes:gv('tdpl-notes'),t1:gv('tdpl-t1'),t2:gv('tdpl-t2'),kind:kind};
+  }
   if(ex){if(!tdPlCanEdit(ex))return;Object.assign(ex,data);ex.editedBy=CU.name;ex.editedAt=Date.now();logA('تعديل تمرين: '+title,'edit','#E11D48');}
   else{var _nid=uid();TDX().plans.push(Object.assign({id:_nid,by:CU.name,at:Date.now()},data));logA('تمرين: '+title,'image','#E11D48');}
   var _savedId=ex?ex.id:_nid;
-  sv();TDPL.showForm=false;TDPL.edit='';TDPL.pre=null;fpgHide();var dd=calD(m+'T12:00');if(dd&&TDPL.period!=='all')TDPL.ref=dd.toISOString();
+  sv();TDPL.showForm=false;TDPL.edit='';TDPL.pre=null;TDPL.lib=null;TDPL.mode='';fpgHide();var dd=calD(m+'T12:00');if(dd&&TDPL.period!=='all')TDPL.ref=dd.toISOString();
   addN(ex?'تم تعديل التمرين':'أُضيفت تفاصيل الحصة',title,'success');
-  drlAfterSave('td',_savedId,title);
+  if(!libRef||libCanExport())drlAfterSave('td',_savedId,title);
   if(TDPL.ret==='agenda'){TDPL.ret='';var s0=agS();if(s0){s0.day=m;if(s0.period!=='month')s0.ref=m;}tdP('agenda');return;}
   if(TDPL.ret==='bank'){TDPL.ret='';tdP('bank');return;}
   rTDPlans();
@@ -25464,7 +25677,8 @@ function drlOpen(d,info){
 function drlRender(){
   var cv=g('drl-cv'),d=DRL.d,I=DRL.info||{};if(!cv||!d)return Promise.resolve();
   DRL.busy=true;var st=g('drl-st');if(st)st.textContent='جارٍ الرسم…';
-  return Promise.all([frdFonts(),frdLogo(false),frdImg(d.img||''),frdPatLoad()]).then(function(r){
+  var _imgSrc=d.img||'';if(d.lib&&window.FDP&&FDP.lib&&FDP.get(d.lib.code))_imgSrc=FDP.still(FDP.get(d.lib.code),1200);
+  return Promise.all([frdFonts(),frdLogo(false),frdImg(_imgSrc),frdPatLoad()]).then(function(r){
     var logo=r[1],img=r[2];var c=cv.getContext('2d');FRD.ctx=c;var W=cv.width,H=cv.height,M=60;
     var BK='#121214',RD='#E11D48',TX='#171719',GR='#6F6B64',LN='#DCD4C6',PAN='#F1EFEA';
     c.fillStyle='#fff';c.fillRect(0,0,W,H);
@@ -25529,6 +25743,115 @@ function drlAfterSave(kind,id,title){ /* بعد حفظ التمرين: عرض خ
 }
 function tdDrlOpen(id){var pl=(TDX().plans||[]).find(function(x){return x.id===id;});if(!pl)return;try{xViewClose();}catch(e){}drlOpen(pl,tdDrlInfo(pl));}
 function ntDrlOpen(id){var d=(NTX().drills||[]).find(function(x){return x.id===id;});if(!d)return;try{xViewClose();}catch(e){}drlOpen(d,ntDrlInfo(d));}
+/* ================= مكتبة تمارين فارس — التكامل داخل التطبيق (r88) =================
+   الملفات الخارجية: /drills-player.js (المحرّك) و /drills.v1.json (المكتبة) — تُحمَّل عند الحاجة فقط. */
+var FDP_V='1';var LIB={phase:0,type:'',q:'',ctx:'td',ret:'',loading:null,level:'base'};
+function libOn(){var s=DB.settings||{};if(tdRole()==='admin')return true;if(!s.libOn)return false;if(s.libBranches&&s.libBranches.length){var bs=tdMyBranches();return bs.some(function(b){return s.libBranches.indexOf(b)>=0;});}return true;}
+function libCanExport(){return tdRole()==='admin'||(CU&&CU.role==='director');}
+function fdpLoad(){
+  if(window.FDP&&FDP.lib)return Promise.resolve(FDP);
+  if(LIB.loading)return LIB.loading;
+  LIB.loading=new Promise(function(res,rej){
+    var go=function(){
+      if(FDP.lib){res(FDP);return;}
+      var url=window.FDP_LIB_URL||('/drills.v1.json?v='+FDP_V);
+      fetch(url,{cache:'force-cache'}).then(function(r){return r.json();}).then(function(j){FDP.setLib(j);res(FDP);}).catch(function(e){LIB.loading=null;rej(e);});
+    };
+    if(window.FDP){go();return;}
+    var sc=document.createElement('script');sc.src=window.FDP_SRC||('/drills-player.js?v='+FDP_V);sc.onload=go;sc.onerror=function(){LIB.loading=null;rej(new Error('player'));};document.head.appendChild(sc);
+  });
+  return LIB.loading;
+}
+function libPhaseOfGroup(gid){var gg=tdGroup(gid);if(!gg)return 0;var y=bankYearOfGroup(gg);return (window.FDP?FDP.phaseOfYear(y):0)||0;}
+function libWm(){var d=new Date();return (CU?CU.name:'')+' · '+(typeof TDACT!=='undefined'&&TDACT?TDACT:'')+' · '+d.toLocaleDateString('ar-SA');}
+/* ---------- فتح المكتبة (صفحة كاملة) ---------- */
+function libOpen(ctx,gid){
+  LIB.ctx=ctx||'td';LIB.ret=ctx;LIB.q='';LIB.type='';
+  fpgHTML('مكتبة تمارين فارس','doc','جارٍ تحميل المكتبة…','<div class="empty">'+ic('refresh',26)+'<div>جارٍ تحميل مكتبة التمارين…</div></div>',function(){});
+  fdpLoad().then(function(){
+    if(gid){var ph=libPhaseOfGroup(gid);if(ph)LIB.phase=ph;}
+    if(!LIB.phase)LIB.phase=1;
+    libRender();
+  }).catch(function(){fpgHTML('مكتبة تمارين فارس','doc','',emptyBox('info','تعذّر تحميل المكتبة','تحقق من الاتصال ثم أعد المحاولة'),function(){});});
+}
+function libDrills(){var all=FDP.lib.drills.filter(function(d){return d.phase===LIB.phase;});if(LIB.type)all=all.filter(function(d){return d.type===LIB.type;});if(LIB.q){var q=coachKey(LIB.q);all=all.filter(function(d){return coachKey(d.title+' '+d.type+' '+(d.goals||[]).join(' ')).indexOf(q)>=0;});}return all;}
+function libRender(){
+  var ph=FDP.PH[LIB.phase-1];
+  var h='<div class="lib-wrap">';
+  if(tdRole()==='admin'){var on=!!(DB.settings&&DB.settings.libOn);h+='<div class="jnote" style="margin-bottom:.8rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">'+ic('shield',12)+' <b>إدارة المكتبة:</b> <span>'+(on?'المكتبة متاحة للمدربين':'المكتبة مخفية عن المدربين (تظهر لمدير النظام فقط)')+'</span><button class="btn btn-sm '+(on?'btn-g':'btn-r')+'" onclick="libToggle()">'+(on?'إيقاف للمدربين':'إتاحة للمدربين')+'</button><button class="btn btn-g btn-sm" onclick="libEquipReport()">'+ic('list',12)+' احتياجات الأدوات</button><span style="color:var(--gray);font-size:11px">الإصدار '+esc(FDP.lib.v)+' · '+FDP.lib.drills.length+' تمريناً</span></div>';}
+  h+='<div class="lib-ph">'+FDP.PH.map(function(p){var n=FDP.lib.drills.filter(function(d){return d.phase===p.n;}).length;return '<button class="lib-phb'+(LIB.phase===p.n?' on':'')+'" style="--c:'+p.color+'" onclick="LIB.phase='+p.n+';LIB.type=\'\';libRender()"><b>'+p.n+'</b><span>'+esc(p.name)+'</span><small>'+esc(p.age)+(n?' · '+n:'')+'</small></button>';}).join('')+'</div>';
+  var all=FDP.lib.drills.filter(function(d){return d.phase===LIB.phase;});
+  if(!all.length){h+=emptyBox('doc','تمارين هذه المرحلة في الدفعة القادمة','المرحلتان 1 و2 متاحتان الآن')+'</div>';fpgHTML('مكتبة تمارين فارس','doc','المرحلة '+ph.n+' · '+ph.name+' · '+ph.age,h,function(){});return;}
+  var cnt={};all.forEach(function(d){cnt[d.type]=(cnt[d.type]||0)+1;});
+  h+='<div class="lib-types"><button class="chip-t'+(LIB.type?'':' on')+'" onclick="LIB.type=\'\';libRender()">الكل <b>'+all.length+'</b></button>'+FDP.TYPES.filter(function(t){return cnt[t];}).map(function(t){return '<button class="chip-t'+(LIB.type===t?' on':'')+'" onclick="LIB.type=\''+esc(t).replace(/'/g,'')+'\';libRender()">'+esc(t)+' <b>'+cnt[t]+'</b></button>';}).join('')+'</div>';
+  h+='<div class="usearch" style="margin:.6rem 0"><span class="ico">'+ic('search',14)+'</span><input id="lib-q" placeholder="ابحث باسم التمرين أو هدفه…" value="'+esc(LIB.q)+'" oninput="LIB.q=this.value;libRenderGrid()"></div>';
+  h+='<div id="lib-grid">'+libGridHTML()+'</div></div>';
+  fpgHTML('مكتبة تمارين فارس','doc','المرحلة '+ph.n+' · '+ph.name+' · '+ph.age+(LIB.ret?' — اختر تمريناً لحصتك':''),h,function(){});
+  setTimeout(libPaintThumbs,30);
+}
+function libGridHTML(){var ds=libDrills();if(!ds.length)return emptyBox('search','لا نتائج','جرّب نوعاً آخر أو كلمة أخرى');
+  return '<div class="lib-grid">'+ds.map(function(d){var ph=FDP.PH[d.phase-1];return '<div class="lib-card" onclick="libShow(\''+d.code+'\')"><div class="lib-th"><img data-fdp="'+d.code+'" alt=""></div><div class="lib-b"><div class="lib-t">'+esc(d.title)+'</div><div class="lib-m"><span class="xkind" style="--kc:'+ph.color+'">'+esc(d.type)+'</span><span>'+ic('clock',10)+' '+d.dur+' د</span><span>'+ic('users',10)+' '+esc(d.players)+'</span><span>'+ic('pin',10)+' '+esc(libArea(d))+'</span></div><div class="lib-int">'+libDots(d.intensity)+'<small>'+esc(d.code)+'</small></div></div></div>';}).join('')+'</div>';}
+function libRenderGrid(){var g=document.getElementById('lib-grid');if(g){var el=document.activeElement;g.innerHTML=libGridHTML();setTimeout(libPaintThumbs,20);}}
+function libPaintThumbs(){document.querySelectorAll('img[data-fdp]').forEach(function(im){if(im.src)return;var d=FDP.get(im.dataset.fdp);if(d)im.src=FDP.still(d,480);});}
+function libArea(d){return Array.isArray(d.area)?d.area[0]+'×'+d.area[1]+' م':(d.area||'');}
+function libDots(n){var s='<span class="lib-dots">';for(var i=1;i<=5;i++)s+='<i class="'+(i<=n?'on':'')+'"></i>';return s+'</span>';}
+function libEquipChips(d){return '<div class="lib-eq">'+(d.equip||[]).map(function(e){return '<span class="chip-eq"><b>'+(e.n||1)+'</b> '+esc(FDP.EQ[e.t]||e.t)+(e.c?' <small>'+esc(FDP.EQC[e.c]||e.c)+'</small>':'')+'</span>';}).join('')+'</div>';}
+/* ---------- صفحة التمرين ---------- */
+function libShow(code){
+  var d=FDP.get(code);if(!d)return;var ph=FDP.PH[d.phase-1];LIB.level='base';
+  var h='<div class="lib-show">';
+  h+='<div class="lib-head"><div><div class="eb" style="color:'+ph.color+'">'+esc(d.type)+' · <span class="mono">'+esc(d.code)+'</span></div><h2>'+esc(d.title)+'</h2></div><button class="btn btn-g btn-sm" onclick="libRender()">'+ic('chevron',12)+' رجوع للمكتبة</button></div>';
+  h+='<div class="lib-chips"><span class="chip" style="background:'+ph.color+';color:#fff">المرحلة '+ph.n+' · '+esc(ph.name)+' · '+esc(ph.age)+'</span><span class="chip">'+d.dur+' دقيقة</span><span class="chip">اللاعبون: '+esc(d.players)+'</span><span class="chip">المساحة: '+esc(libArea(d))+'</span><span class="chip">الشدّة '+libDots(d.intensity)+'</span></div>';
+  h+='<div id="lib-player"></div>';
+  h+='<div class="lib-lv"><span>المستوى:</span><button class="lv on" data-lv="base" onclick="libLevel(this)">أساسي</button><button class="lv" data-lv="easy" onclick="libLevel(this)">أسهل</button><button class="lv" data-lv="hard" onclick="libLevel(this)">أصعب</button><span id="lib-lvt" style="font-size:12px;color:var(--gray)"></span></div>';
+  if(LIB.ret)h+='<div class="xacts" style="margin:.8rem 0"><button class="btn btn-r" onclick="libUse(\''+d.code+'\')">'+ic('check',13)+' استخدم هذا التمرين في حصتي</button></div>';
+  h+='<div class="lib-cols"><div>';
+  h+='<div class="xsec"><div class="xsec-t">'+ic('pin',13)+' التنظيم</div><div class="xview-txt">'+esc(d.setup)+'</div></div>';
+  h+='<div class="xsec"><div class="xsec-t">'+ic('list',13)+' طريقة الأداء</div><ol class="lib-ol">'+d.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></div>';
+  h+='<div class="xsec"><div class="xsec-t">'+ic('whistle',13)+' النقاط الفنية</div><ul class="lib-ul">'+d.points.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul></div>';
+  h+='</div><div>';
+  h+='<div class="xsec"><div class="xsec-t">'+ic('target',13)+' الأهداف</div><ul class="lib-ul">'+d.goals.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul></div>';
+  h+='<div class="xsec"><div class="xsec-t">'+ic('swap',13)+' التدرّج</div><div class="lib-two"><div class="box"><b>أسهل:</b> '+esc(d.easier)+'</div><div class="box"><b>أصعب:</b> '+esc(d.harder)+'</div></div></div>';
+  h+='<div class="xsec"><div class="xsec-t">'+ic('table',13)+' الأدوات المطلوبة</div>'+libEquipChips(d)+'</div>';
+  h+='</div></div></div>';
+  fpgHTML(d.title,'doc',ph.name+' · '+esc(d.type),h,function(){});
+  setTimeout(function(){var el=document.getElementById('lib-player');if(el)FDP.mount(el,d,{exportable:libCanExport(),wm:libCanExport()?'':libWm()});},40);
+}
+function libLevel(b){LIB.level=b.dataset.lv;document.querySelectorAll('.lib-lv .lv').forEach(function(x){x.classList.toggle('on',x===b);});var d=FDP.get((document.querySelector('.lib-show .mono')||{}).textContent||'');var t=document.getElementById('lib-lvt');if(t&&d)t.textContent=LIB.level==='easy'?'أسهل: '+d.easier:(LIB.level==='hard'?'أصعب: '+d.harder:'');}
+function libToggle(){DB.settings=DB.settings||{};DB.settings.libOn=!DB.settings.libOn;sv();logA((DB.settings.libOn?'إتاحة':'إيقاف')+' مكتبة التمارين للمدربين','doc','#E11D48');libRender();}
+/* ---------- استخدام التمرين في الحصة ---------- */
+function libUse(code){
+  var d=FDP.get(code);if(!d)return;var lv=LIB.level||'base';
+  if(LIB.ctx==='nt'){NTDR.lib={code:code,level:lv};NTDR.mode='lib';NTDR.showForm=true;ntP('drills');return;}
+  TDPL.lib={code:code,level:lv};TDPL.mode='lib';TDPL.showForm=true;tdP('plans');
+}
+function libLevelLabel(lv){return lv==='easy'?' (أسهل)':(lv==='hard'?' (أصعب)':'');}
+function libPlanData(lib){var d=FDP.get(lib.code);if(!d)return null;var lv=lib.level||'base';
+  var desc=FDP.descText(d)+(lv==='easy'?'\nالمستوى الأسهل: '+d.easier:(lv==='hard'?'\nالمستوى الأصعب: '+d.harder:''))+'\nالنقاط الفنية: '+d.points.join(' · ');
+  return {title:d.title+libLevelLabel(lv),kind:d.type,dur:String(d.dur),desc:desc,goals:FDP.goalsText(d),img:'',video:'',lib:{code:lib.code,level:lv,v:FDP.lib.v}};}
+/* بطاقة ملخّص داخل نموذج الحفظ */
+function libSummaryHTML(lib,prefix){var d=window.FDP&&FDP.get(lib.code);if(!d)return '<div class="jnote">تمرين من مكتبة فارس — '+esc(lib.code)+'</div>';var ph=FDP.PH[d.phase-1];
+  return '<div class="lib-sum"><img src="'+FDP.still(d,480)+'" alt=""><div><div class="eb" style="color:'+ph.color+'">مكتبة فارس · '+esc(d.type)+'</div><b>'+esc(d.title)+libLevelLabel(lib.level)+'</b><div style="font-size:11.5px;color:var(--gray);margin-top:3px">'+d.dur+' د · '+esc(d.players)+' · '+esc(libArea(d))+'</div>'+libEquipChips(d)+'<div style="display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap"><button class="btn btn-g btn-sm" onclick="libShowFromForm(\''+d.code+'\')">'+ic('eye',12)+' عرض التمرين</button><button class="btn btn-g btn-sm" onclick="'+prefix+'LibClear()">'+ic('x',12)+' تغيير</button></div></div></div>';}
+function libShowFromForm(code){LIB.ret='';fdpLoad().then(function(){libShow(code);});}
+function tdPlLibClear(){TDPL.lib=null;TDPL.mode='';rTDPlans();}
+function ntDrLibClear(){NTDR.lib=null;NTDR.mode='';rNTDrills();}
+/* شاشة الاختيار: تمرين فارس / تمرين خاص */
+function libChooserHTML(ctx,gid){var ph=window.FDP&&FDP.lib?libPhaseOfGroup(gid):0;var phn=ph&&FDP.PH[ph-1];
+  return '<div class="lib-choose"><button class="lib-opt lib-opt-f" onclick="libOpen(\''+ctx+'\','+(gid?'\''+esc(gid)+'\'':'\'\'')+')"><span class="lo-ic">'+ic('doc',22)+'</span><b>تمرين فارس</b><small>من مكتبة الأكاديمية — مصنّفة بالعمر والنوع'+(phn?'، سيُقترح لك مستوى «'+esc(phn.name)+'»':'')+'</small></button>'
+    +'<button class="lib-opt" onclick="'+(ctx==='nt'?'NTDR.mode=\'own\';rNTDrills()':'TDPL.mode=\'own\';rTDPlans()')+'"><span class="lo-ic">'+ic('edit',22)+'</span><b>تمرين خاص</b><small>أكتب تمريني بنفسي بصورة أو فيديو</small></button></div>';}
+/* ---------- تقرير احتياجات الأدوات (للإدارة) ---------- */
+function libEquipReport(){
+  var rows=[];FDP.PH.forEach(function(p){var ds=FDP.lib.drills.filter(function(d){return d.phase===p.n;});if(!ds.length)return;var mx={};ds.forEach(function(d){(d.equip||[]).forEach(function(e){var k=e.t+(e.c?'|'+e.c:'');mx[k]=Math.max(mx[k]||0,e.n||1);});});rows.push({p:p,mx:mx,n:ds.length});});
+  var keys=[];rows.forEach(function(r){Object.keys(r.mx).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});});
+  var h='<div class="xhint">'+ic('info',11)+' الحد الأقصى اللازم من كل أداة لتغطية جميع تمارين المرحلة في الملعب الواحد (قائمة جرد/شراء لكل فرع حسب فئاته).</div>';
+  h+='<div class="at-wrap"><table class="at"><thead><tr><th>الأداة</th>'+rows.map(function(r){return '<th>'+r.p.n+'. '+esc(r.p.name)+'<br><small>'+r.n+' تمريناً</small></th>';}).join('')+'</tr></thead><tbody>';
+  keys.forEach(function(k){var t=k.split('|');h+='<tr><td><b>'+esc(FDP.EQ[t[0]]||t[0])+(t[1]?' '+esc(FDP.EQC[t[1]]||t[1]):'')+'</b></td>'+rows.map(function(r){return '<td style="text-align:center">'+(r.mx[k]||'—')+'</td>';}).join('')+'</tr>';});
+  h+='</tbody></table></div>';
+  xViewOpen(h,'احتياجات الأدوات — مكتبة فارس');
+}
+/* تهيئة مسبقة عند دخول الإدارة الفنية إن وُجدت تمارين من المكتبة */
+function libWarm(){try{if(!libOn())return;var has=(TDX().plans||[]).some(function(p){return p.lib;})||((DB.nt&&DB.nt.drills)||[]).some(function(p){return p.lib;});if(has||tdRole()!=='player')fdpLoad().then(function(){try{libPaintThumbs();}catch(e){}}).catch(function(){});}catch(e){}}
+
 /* ---------- الودية ---------- */
 function tdFrDesign(id){
   var f=TDX().friendlies.find(function(x){return x.id===id;});if(!f)return;
@@ -36574,10 +36897,11 @@ function xDrillView(d,meta,acts){
   if(!d)return;
   var h='';
   if(acts)h+='<div class="xview-acts">'+acts+'</div>';
+  if(d.lib){h+='<div id="xv-fdp" style="margin-bottom:.6rem"><div class="xview-none">'+ic('refresh',26)+'<div>جارٍ تحميل التمرين من المكتبة…</div></div></div>';setTimeout(function(){fdpLoad().then(function(){var el=g('xv-fdp'),ld=FDP.get(d.lib.code);if(el&&ld)FDP.mount(el,ld,{exportable:libCanExport(),wm:libCanExport()?'':libWm()});}).catch(function(){});},30);}
   if(d.video)h+=xVideoEmbed(d.video);
   if(d.img)h+='<div class="xview-img" onclick="lbxOpen(\''+esc(d.img).replace(/'/g,'%27')+'\',\''+esc(d.title||'').replace(/'/g,'')+'\')"><img src="'+srcOK(d.img)+'" alt=""><span class="xview-zoom">'+ic('eye',12)+' تكبير</span></div>';
-  if(!d.video&&!d.img)h+='<div class="xview-none">'+ic('image',36)+'<div>لا صورة أو فيديو لهذا التمرين</div></div>';
-  h+='<div class="xview-meta">'+(meta||[]).map(function(m){return '<span>'+ic(m[0],11)+' '+esc(m[1])+'</span>';}).join('')+(d.dur?'<span>'+ic('clock',11)+' '+ceN(d.dur)+' دقيقة</span>':'')+(d.kind?'<span class="xkind" style="--kc:'+bankKindColor(d.kind)+'">'+esc(d.kind)+'</span>':'')+(d.by?'<span>'+ic('user',11)+' أضافه: '+esc(d.by)+'</span>':'')+'</div>';
+  if(!d.video&&!d.img&&!d.lib)h+='<div class="xview-none">'+ic('image',36)+'<div>لا صورة أو فيديو لهذا التمرين</div></div>';
+  h+='<div class="xview-meta">'+(meta||[]).map(function(m){return '<span>'+ic(m[0],11)+' '+esc(m[1])+'</span>';}).join('')+(d.dur?'<span>'+ic('clock',11)+' '+ceN(d.dur)+' دقيقة</span>':'')+(d.kind?'<span class="xkind" style="--kc:'+bankKindColor(d.kind)+'">'+esc(d.kind)+'</span>':'')+(d.lib?'<span class="lib-badge">'+ic('doc',10)+' مكتبة فارس · '+esc(d.lib.code)+'</span>':'')+(d.by?'<span>'+ic('user',11)+' أضافه: '+esc(d.by)+'</span>':'')+'</div>';
   h+='<div class="xsec"><div class="xsec-t">'+ic('doc',13)+' شرح التمرين</div><div class="xview-txt">'+esc(d.desc||'—')+'</div></div>';
   if(d.goals)h+='<div class="xsec"><div class="xsec-t">'+ic('target',13)+' أهداف التمرين</div><div class="xview-txt">'+esc(d.goals)+'</div></div>';
   if(d.notes)h+='<div class="xsec"><div class="xsec-t">'+ic('info',13)+' ملاحظات</div><div class="xview-txt">'+esc(d.notes)+'</div></div>';
@@ -36586,7 +36910,8 @@ function xDrillView(d,meta,acts){
 }
 function xDrillCard(d,idPrefix,scopeName,color,coachName,dateLbl,openJs,delJs,editJs){
   var h='<div class="plan-card xdrill" id="'+idPrefix+d.id+'" style="border-top:4px solid '+color+'" onclick="if(!event.target.closest(\'button\'))'+openJs+'">';
-  h+='<div class="plan-img" style="'+(d.img?'background-image:url(\''+d.img.replace(/'/g,"%27")+'\')':'')+'">'+(d.img?'':ic(d.video?'camera':'image',26))+(d.video?'<span class="xplay">'+ic('camera',14)+' فيديو</span>':'')+'<span class="xopen">'+ic('eye',12)+' عرض</span></div>';
+  var _libImg=(d.lib&&window.FDP&&FDP.lib&&FDP.get(d.lib.code))?FDP.still(FDP.get(d.lib.code),480):'';if(d.lib&&!_libImg){try{fdpLoad().then(function(){try{var im=g(idPrefix+d.id);if(im)im.querySelector('.plan-img').style.backgroundImage='url('+FDP.still(FDP.get(d.lib.code),480)+')';}catch(e){}});}catch(e){}}
+  h+='<div class="plan-img" style="'+(d.img?'background-image:url(\''+d.img.replace(/'/g,"%27")+'\')':(_libImg?'background-image:url('+_libImg+')':''))+'">'+(d.lib?'<span class="lib-badge" style="position:absolute;top:8px;right:8px">'+ic('doc',10)+' مكتبة فارس</span>':'')+((d.img||_libImg)?'':ic(d.video?'camera':'image',26))+(d.video?'<span class="xplay">'+ic('camera',14)+' فيديو</span>':'')+'<span class="xopen">'+ic('eye',12)+' عرض</span></div>';
   h+='<div style="padding:.85rem .95rem">';
   h+='<div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap">'+esc(d.title)+(d.kind?'<span class="xkind" style="--kc:'+bankKindColor(d.kind)+'">'+esc(d.kind)+'</span>':'')+'</div>';
   h+='<div style="font-size:10.5px;color:var(--gray);margin:3px 0 7px">'+ic('cal',10)+' '+esc(dateLbl)+'</div>';
@@ -36608,7 +36933,7 @@ function ntDrCanEdit(d){
   if(r==='coach'){var me=ntStaffMe(),s=ntSquad(d.scope);if(me&&s&&s.coachId===me.id)return true;}
   return d.by===CU.name;
 }
-function ntEditDrill(id){NTDR.edit=id;NTDR.showForm=true;rNTDrills();}
+function ntEditDrill(id){NTDR.edit=id;NTDR.showForm=true;NTDR.lib=null;NTDR.mode='';rNTDrills();}
 function ntDrSet(k,v){NTDR[k]=v;rNTDrills();}
 function ntDrNav(dir){NTDR.ref=calShift(NTDR.period,calD(NTDR.ref)||new Date(),dir).toISOString();rNTDrills();}
 function ntDrToday(){NTDR.ref=new Date().toISOString();rNTDrills();}
@@ -36638,8 +36963,20 @@ function rNTDrills(){
     (canAdd?'<button class="btn btn-r btn-sm" onclick="NTDR.showForm=true;rNTDrills()">'+ic('plus',13)+' إضافة تمرين</button>':''));
   var ed=NTDR.edit?(n.drills||[]).find(function(x){return x.id===NTDR.edit;}):null;
   if(NTDR.edit&&(!ed||!ntDrCanEdit(ed))){NTDR.edit='';NTDR.showForm=false;ed=null;}
-  if(NTDR.showForm&&(canAdd||ed)){
+  var ntLibMode=(NTDR.lib||(ed&&ed.lib))?'lib':((!ed&&libOn()&&NTDR.mode!=='own')?'choose':'own');
+  if(NTDR.showForm&&(canAdd||ed)&&ntLibMode==='choose'){
+    h+='<div class="rform" style="max-width:640px;margin-bottom:1.4rem" data-fpg="تمرين جديد" data-fpg-ic="image" data-fpg-sub="اختر: تمرين من مكتبة فارس أو تمرين خاص">'+libChooserHTML('nt','')+'<div class="xacts"><button class="btn btn-g" onclick="NTDR.showForm=false;fpgHide();rNTDrills()">إلغاء</button></div></div>';
+  }else if(NTDR.showForm&&(canAdd||ed)&&ntLibMode==='lib'){
+    var ntLibRef=NTDR.lib||ed.lib;
+    h+='<div class="rform" style="max-width:640px;margin-bottom:1.4rem" data-fpg="'+(ed?'تعديل الحصة':'تمرين من مكتبة فارس')+'" data-fpg-ic="doc" data-fpg-sub="تمرين من مكتبة فارس">';
+    h+='<div class="frow"><div class="fg"><label>الفئة *</label>'+tdSel('ntdr-sq',sq.map(function(s){return [s.id,s.name];}),ed?ed.scope:NTDR.squad,'اختر الفئة')+'</div><div class="fg"><label>تاريخ الحصة *</label><input type="date" id="ntdr-d" value="'+(ed?esc(ed.date||''):calISO(calD(NTDR.ref)||new Date()))+'" style="direction:ltr"></div></div>';
+    h+=libSummaryHTML(ntLibRef,'ntDr');
+    h+='<div class="fg">'+xInp('ntdr-notes','ملاحظات للاعبين',ed?ed.notes||'':'','اختياري')+'</div>';
+    h+='<div class="xacts"><button class="btn btn-r" onclick="ntSaveDrill()">'+ic('check',13)+(ed?' حفظ التعديل':' حفظ في الحصة')+'</button><button class="btn btn-g" onclick="NTDR.showForm=false;NTDR.edit=\'\';NTDR.lib=null;NTDR.mode=\'\';fpgHide();rNTDrills()">إلغاء</button></div>';
+    h+='<div class="msg ok" id="ntdr-ok">تم الحفظ</div><div class="msg err" id="ntdr-err">أكمل: الفئة والتاريخ</div></div>';
+  }else if(NTDR.showForm&&(canAdd||ed)){
     h+='<div class="rform" style="max-width:640px;margin-bottom:1.4rem" data-fpg="'+(ed?'تعديل التمرين':'تمرين جديد')+'" data-fpg-ic="image" data-fpg-sub="يظهر في تقويم الفئة ويستطيع اللاعب وولي الأمر عرضه">';
+    if(!ed&&libOn())h+='<div style="margin-bottom:.6rem"><button class="btn btn-g btn-sm" onclick="NTDR.mode=\'\';rNTDrills()">'+ic('chevron',12)+' رجوع لاختيار نوع التمرين</button></div>';
     h+='<div class="frow"><div class="fg"><label>الفئة *</label>'+tdSel('ntdr-sq',sq.map(function(s){return [s.id,s.name];}),ed?ed.scope:NTDR.squad,'اختر الفئة')+'</div>';
     h+='<div class="fg"><label>تاريخ الحصة *</label><input type="date" id="ntdr-d" value="'+(ed?esc(ed.date||''):calISO(calD(NTDR.ref)||new Date()))+'" style="direction:ltr"></div></div>';
     h+='<div class="fg"><label>عنوان التمرين *</label><input type="text" id="ntdr-title" placeholder="مثال: تمرين التمرير الثلاثي" value="'+(ed?esc(ed.title||''):'')+'"></div>';
@@ -36684,17 +37021,25 @@ function rNTDrills(){
   fpgAdopt(g('ntc-drills'),function(){NTDR.showForm=false;NTDR.edit='';rNTDrills();});
 }
 function ntSaveDrill(){
-  var sid=gv('ntdr-sq'),d=gv('ntdr-d'),title=gv('ntdr-title'),desc=gv('ntdr-desc'),kind=bankKindVal('ntdr-kind');
-  if(!sid||!d||!title||!desc||!kind||!(gv('ntdr-img')||gv('ntdr-video'))){fl('ntdr-err');return;}
+  var sid=gv('ntdr-sq'),d=gv('ntdr-d');
   var n=NTX();if(!n.drills)n.drills=[];
-  var data={scope:sid,date:d,title:title,img:gv('ntdr-img'),video:gv('ntdr-video'),desc:desc,goals:gv('ntdr-goals'),dur:gv('ntdr-dur'),notes:gv('ntdr-notes'),kind:kind};
   var ex=NTDR.edit?n.drills.find(function(x){return x.id===NTDR.edit;}):null;
+  var libRef=NTDR.lib||(ex&&ex.lib);var data,title;
+  if(libRef){
+    if(!sid||!d){fl('ntdr-err');return;}
+    var ld=(window.FDP&&FDP.lib)?libPlanData(libRef):null;if(!ld){svWarn('المكتبة غير محمّلة — أعد المحاولة');return;}
+    data=Object.assign({scope:sid,date:d,notes:gv('ntdr-notes')},ld);title=data.title;
+  }else{
+    title=gv('ntdr-title');var desc=gv('ntdr-desc'),kind=bankKindVal('ntdr-kind');
+    if(!sid||!d||!title||!desc||!kind||!(gv('ntdr-img')||gv('ntdr-video'))){fl('ntdr-err');return;}
+    data={scope:sid,date:d,title:title,img:gv('ntdr-img'),video:gv('ntdr-video'),desc:desc,goals:gv('ntdr-goals'),dur:gv('ntdr-dur'),notes:gv('ntdr-notes'),kind:kind};
+  }
   if(ex){if(!ntDrCanEdit(ex))return;Object.assign(ex,data);ex.editedBy=CU.name;ex.editedAt=Date.now();logA('تعديل تمرين منتخب: '+title,'edit','#C98A1B');}
   else{var _nid=uid();n.drills.push(Object.assign({id:_nid,teamId:NTTEAM,by:CU.name,at:Date.now()},data));logA('تمرين منتخب: '+title,'image','#C98A1B');}
   var _savedId=ex?ex.id:_nid;
-  sv();NTDR.showForm=false;NTDR.edit='';fpgHide();
+  sv();NTDR.showForm=false;NTDR.edit='';NTDR.lib=null;NTDR.mode='';fpgHide();
   var dd=calD(d+'T12:00');if(dd&&NTDR.period!=='all')NTDR.ref=dd.toISOString();
-  rNTDrills();addN(ex?'تم تعديل التمرين':'أُضيف التمرين',title+' — '+ntSqName(sid),'success');drlAfterSave('nt',_savedId,title);
+  rNTDrills();addN(ex?'تم تعديل التمرين':'أُضيف التمرين',title+' — '+ntSqName(sid),'success');if(!libRef||libCanExport())drlAfterSave('nt',_savedId,title);
 }
 function ntDelDrill(id){
   var d=(NTX().drills||[]).find(function(x){return x.id===id;});if(!d||!ntDrCanEdit(d))return;
@@ -36702,7 +37047,7 @@ function ntDelDrill(id){
 }
 function ntDrillOpen(id){
   var d=(NTX().drills||[]).find(function(x){return x.id===id;});if(!d)return;
-  var acts='<button class="btn btn-r btn-sm" onclick="ntDrlOpen(\''+d.id+'\')">'+ic('doc',12)+' نموذج التمرين PDF / صورة</button>'+(ntDrCanEdit(d)?'<button class="btn btn-o btn-sm" onclick="xViewClose();ntEditDrill(\''+d.id+'\')">'+ic('edit',12)+' تعديل</button><button class="btn btn-g btn-sm" style="color:var(--red)" onclick="ntDelDrill(\''+d.id+'\')">'+ic('trash',12)+' حذف</button>':'');
+  var acts=((!d.lib||libCanExport())?'<button class="btn btn-r btn-sm" onclick="ntDrlOpen(\''+d.id+'\')">'+ic('doc',12)+' نموذج التمرين PDF / صورة</button>':'')+(ntDrCanEdit(d)?'<button class="btn btn-o btn-sm" onclick="xViewClose();ntEditDrill(\''+d.id+'\')">'+ic('edit',12)+' تعديل</button><button class="btn btn-g btn-sm" style="color:var(--red)" onclick="ntDelDrill(\''+d.id+'\')">'+ic('trash',12)+' حذف</button>':'');
   xDrillView(d,[['cal',tdDayLabel(d.date)],['crown',ntSqName(d.scope)]].concat(ntDrCoach(d.scope)?[['whistle',ntDrCoach(d.scope)]]:[]),acts);
 }
 /* تمارين اللاعب في صفحته */
@@ -36885,7 +37230,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.24-r86</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.28-r88</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
