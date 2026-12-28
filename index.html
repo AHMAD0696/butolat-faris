@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.28-r88">
+<meta name="build" content="2026.12.28-r89">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -4748,7 +4748,7 @@ body.wb-on #WB{display:block}
 .lib-types{display:flex;gap:.35rem;flex-wrap:wrap}.chip-t{background:var(--sur);border:1px solid var(--brd);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--txt)}.chip-t b{color:var(--gray);font-weight:600;margin-inline-start:3px}.chip-t.on{background:var(--red);border-color:var(--red);color:#fff}.chip-t.on b{color:#fff}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
 .lib-card{background:var(--sur);border:1px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s}.lib-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
-.lib-th{aspect-ratio:3/2;background:#7CB24A}.lib-th img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-th{aspect-ratio:3/2;background:#7CB24A;position:relative}.lib-hid{opacity:.55}.lib-th img{width:100%;height:100%;object-fit:cover;display:block}
 .lib-b{padding:.6rem .75rem .7rem}.lib-t{font-weight:800;font-size:13px;margin-bottom:4px}.lib-m{display:flex;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--gray);align-items:center}.lib-int{display:flex;justify-content:space-between;align-items:center;margin-top:5px}.lib-int small{font-family:Menlo,Consolas,monospace;font-size:9.5px;color:var(--gray);direction:ltr}
 .lib-dots{display:inline-flex;gap:2px;vertical-align:middle}.lib-dots i{width:7px;height:7px;border-radius:50%;background:var(--brd);display:inline-block}.lib-dots i.on{background:var(--red)}
 .lib-show h2{margin:2px 0 0;font-size:20px}.lib-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;margin-bottom:.5rem}.lib-chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}.lib-chips .chip{background:var(--sur);border:1px solid var(--brd);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700}
@@ -5074,7 +5074,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.28-r88</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.28-r89</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -18635,7 +18635,7 @@ function tdDashHTML(ps,gs,late,up,openTasks){
         +dashRow('النوع',nf.type==='out'?'خارجية':'داخلية')
         +(nf.venue?dashRow('موقع المباراة',esc(nf.venue)):'')
       : '<div class="dc-empty">'+ic('ball',22)+'<span>لا توجد مباريات مجدولة</span></div>',
-    cta:['المباريات الودية',"tdP('friendly')"]});
+    cta:['التمارين والمباريات',"tdP('agenda')"]});
   /* التزام التقييم */
   var doneN=ps.length-late.length,pct=ps.length?Math.round(doneN*100/ps.length):0;
   cards+=dashCard({tone:pct>=80?'dc-green':'dc-amber',icon:'star',title:'التزام التقييم',sub:tdMonthLabel(tdMonthKey()),
@@ -24204,6 +24204,8 @@ function rTDPlans(){
   var isP=tdRole()==='player';
   /* لا إضافة من المكتبة: التمرين يُضاف من التقويم (الحصة أولاً ثم تفاصيلها) */
   if(TDPL.showForm&&!TDPL.edit&&!TDPL.pre)TDPL.showForm=false;
+  /* صفحة «التمارين» ألغيت كصفحة مستقلة (r89): التقويم هو المكان — هنا يُعرض نموذج تفاصيل الحصة فقط */
+  if(!TDPL.showForm&&!TDPL.edit){if(TDPAGE==='plans')tdP('agenda');return;}
   var h=tdHead('image','التمارين',isP?'تمارين مجموعتك بالصورة والفيديو — اضغط أي تمرين لعرضه بوضوح':'تمرين لكل حصة بيومه: العنوان والصورة أو الفيديو والشرح والأهداف — في تقويم أو جدول، ويشاهده اللاعب وولي الأمر',
     (canAdd?'<button class="btn btn-g btn-sm" onclick="tdP(\'agenda\');setTimeout(function(){try{agAddSess();}catch(e){}},80)">'+ic('cal-plus',13)+' إضافة تمرين من التقويم</button>':''));
   var ed=TDPL.edit?(t.plans||[]).find(function(x){return x.id===TDPL.edit;}):null;
@@ -24927,7 +24929,7 @@ function tdFrSet(k,v){TDFR[k]=v;rTDFriendly();}
 function tdFrNav(dir){TDFR.ref=calShift(TDFR.period,calD(TDFR.ref)||new Date(),dir).toISOString();rTDFriendly();}
 function tdFrToday(){TDFR.ref=new Date().toISOString();rTDFriendly();}
 function tdFrJump(y,m,p){TDFR.ref=new Date(y,m,1).toISOString();TDFR.period=p;rTDFriendly();}
-function tdFrFocus(id){TDFR.view='list';TDFR.det=id;TDFR.res='';XFOLD['f'+id]=true;rTDFriendly();setTimeout(function(){calFocus('frc-'+id);},60);}
+function tdFrFocus(id){TDFR.view='list';TDFR.det=id;TDFR.res='';XFOLD['f'+id]=true;if(TDPAGE!=='friendly')tdP('friendly');else rTDFriendly();setTimeout(function(){calFocus('frc-'+id);},60);}
 function tdFrList(){
   var t=TDX(),gids=tdScopeGroups().map(function(x){return x.id;});
   return t.friendlies.filter(function(f){
@@ -24948,8 +24950,11 @@ function rTDFriendly(){
   var gids=gs.map(function(x){return x.id;});
   var canAdd=tdRole()==='admin'||tdRole()==='coach';
   var ed=TDFR.edit?t.friendlies.find(function(x){return x.id===TDFR.edit;}):null;
-  var h=tdHead('ball','المباريات الودية','أنشئ المباراة، ثم سجّل نتيجتها من بطاقتها بعد انتهائها لتعتمدها الإدارة',
-    (canAdd?'<button class="btn btn-r btn-sm" onclick="TDFR.showForm=!TDFR.showForm;TDFR.edit=\'\';rTDFriendly()">'+ic(TDFR.showForm?'x':'cal-plus',13)+' '+(TDFR.showForm?'إغلاق النموذج':'إضافة مباراة')+'</button>':''));
+  /* صفحة «المباريات الودية» ألغيت كصفحة مستقلة (r89): تُفتح من التقويم لمباراة واحدة (بطاقة/نتيجة) أو لنموذج الإضافة فقط */
+  var focusId=TDFR.det||TDFR.res,focusF=!!focusId&&!TDFR.showForm&&!ed;
+  if(!TDFR.showForm&&!ed&&!focusId){if(TDPAGE==='friendly')tdP('agenda');return;}
+  var h=tdHead('ball',focusF?'بطاقة المباراة':'المباريات الودية',focusF?'من التقويم — سجّل النتيجة والقائمة وصمّم يوم المباراة من هنا':'أنشئ المباراة، ثم سجّل نتيجتها من بطاقتها بعد انتهائها لتعتمدها الإدارة',
+    (focusF?'<button class="btn btn-g btn-sm" onclick="TDFR.det=\'\';TDFR.res=\'\';tdP(\'agenda\')">'+ic('cal',13)+' رجوع للتقويم</button>':(canAdd?'<button class="btn btn-g btn-sm" onclick="TDFR.showForm=false;TDFR.edit=\'\';tdP(\'agenda\')">'+ic('cal',13)+' رجوع للتقويم</button>':'')));
   if((TDFR.showForm||ed)&&canAdd){
     h+='<div class="rform" style="max-width:680px;margin-bottom:1.4rem" data-fpg="'+(ed?'تعديل بيانات المباراة':'مباراة ودية جديدة')+'" data-fpg-ic="ball" data-fpg-sub="الخطوة ١: بيانات المباراة">';
     h+='<div class="frow"><div class="fg"><label>المجموعة *</label>'+tdSel('tdfr-g',tdCatOpts(),ed?ed.groupId:'','اختر الفئة')+'</div>';
@@ -24970,11 +24975,10 @@ function rTDFriendly(){
   /* ===== الفلاتر: الفرع ← المواليد ← المجموعة ===== */
   /* أول فتح: إن لم توجد مباريات في الشهر الحالي وتوجد مباريات أخرى ضمن نطاقك — اعرض «الكل» بدل صفحة فارغة */
   if(!TDFR._auto){TDFR._auto=true;if(!tdFrList().length&&t.friendlies.some(function(f){return gids.indexOf(f.groupId)>=0;})){TDFR.period='all';TDFR.view='list';}}
-  var cf=tdCascadeFilter(TDFR,'tdfrf','<div class="fg" style="margin-bottom:0;min-width:140px"><label>الحالة</label>'+tdSel('tdfrf-status',Object.keys(TDFR_ST).map(function(k){return [k,TDFR_ST[k]];}),TDFR.status,'كل الحالات')+'</div>');
-  h+=cf.html;
-  h+=calBar(TDFR,'tdFr');
-  var frs=tdFrList();
-  var legF=(TDFR.branch||cf.groups.length<=8)?cf.groups:[];
+  var cf={html:'',groups:[]};if(!focusF)cf=tdCascadeFilter(TDFR,'tdfrf','<div class="fg" style="margin-bottom:0;min-width:140px"><label>الحالة</label>'+tdSel('tdfrf-status',Object.keys(TDFR_ST).map(function(k){return [k,TDFR_ST[k]];}),TDFR.status,'كل الحالات')+'</div>');
+  if(!focusF){h+=cf.html;h+=calBar(TDFR,'tdFr');}
+  var frs=focusF?t.friendlies.filter(function(f){return f.id===focusId;}):tdFrList();
+  var legF=focusF?[]:((TDFR.branch||cf.groups.length<=8)?cf.groups:[]);
   if(legF.length>1){
     h+='<div class="gleg">'+legF.map(function(x){
       var cn=tdGroupCoachName(x.id);
@@ -24982,7 +24986,7 @@ function rTDFriendly(){
       return '<button class="gleg-i'+(TDFR.group===x.id?' on':'')+'" onclick="tdFrSet(\'group\',\''+(TDFR.group===x.id?'':x.id)+'\')"><span class="gleg-d" style="background:'+tdGroupColor(x.id)+'"></span>'+esc(x.name)+(cn?'<small>'+esc(cn)+'</small>':'')+'<b>'+n+'</b></button>';
     }).join('')+'</div>';
   }else if(!TDFR.branch&&cf.groups.length>8)h+='<div class="xhint">'+ic('info',11)+' اختر الفرع ثم المواليد لعرض مجموعاتها بألوانها.</div>';
-  if(TDFR.view==='cal'){
+  if(TDFR.view==='cal'&&!focusF){
     h+=calHTML(TDFR,frs.map(function(f){
       var gg=tdGroup(f.groupId);
       return{id:f.id,dt:f.dt,title:(gg?gg.name:'مباراة')+' × '+(f.opp||'—'),sub:(gg&&gg.branch?gg.branch:'')+(f.status&&TDFR_ST[f.status]?' • '+TDFR_ST[f.status]:''),color:tdGroupColor(f.groupId)};
@@ -25096,9 +25100,9 @@ function rTDFriendly(){
   var fs=g('tdfrf-status');if(fs)fs.onchange=function(){TDFR.status=this.value;rTDFriendly();};
   hydrateIcons(g('tdc-friendly'));
   /* النموذج يُنقل لصفحة مستقلة */
-  fpgAdopt(g('tdc-friendly'),function(){TDFR.showForm=false;TDFR.edit='';rTDFriendly();});
+  fpgAdopt(g('tdc-friendly'),function(){TDFR.showForm=false;TDFR.edit='';if(!(TDFR.det||TDFR.res))tdP('agenda');else rTDFriendly();});
 }
-function tdFrRes(id){XFOLD['f'+id]=true;TDFR.res=TDFR.res===id?'':id;TDFR.det='';rTDFriendly();setTimeout(function(){var el=g('frc-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);}
+function tdFrRes(id){XFOLD['f'+id]=true;TDFR.res=TDFR.res===id?'':id;TDFR.det=TDFR.res?'':id;if(TDPAGE!=='friendly')tdP('friendly');else rTDFriendly();setTimeout(function(){var el=g('frc-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);}
 function tdFrAllPlayers(){document.querySelectorAll('.frr-p-cb').forEach(function(cb){cb.checked=true;});}
 function tdSaveRes(id){
   var f=TDX().friendlies.find(function(x){return x.id===id;});
@@ -25163,7 +25167,7 @@ function tdSaveFriendly(){
     t.friendlies.push(data);
   }
   logA((TDFR.edit?'تعديل':'إنشاء')+' مباراة ودية: ضد '+opp,'ball','#E11D48');
-  sv();TDFR.showForm=false;TDFR.edit='';rTDFriendly();fl('tdfr-ok');
+  sv();TDFR.showForm=false;TDFR.edit='';fl('tdfr-ok');tdP('agenda');
 }
 function tdApproveFr(id){
   var f=TDX().friendlies.find(function(x){return x.id===id;});
@@ -25745,7 +25749,7 @@ function tdDrlOpen(id){var pl=(TDX().plans||[]).find(function(x){return x.id===i
 function ntDrlOpen(id){var d=(NTX().drills||[]).find(function(x){return x.id===id;});if(!d)return;try{xViewClose();}catch(e){}drlOpen(d,ntDrlInfo(d));}
 /* ================= مكتبة تمارين فارس — التكامل داخل التطبيق (r88) =================
    الملفات الخارجية: /drills-player.js (المحرّك) و /drills.v1.json (المكتبة) — تُحمَّل عند الحاجة فقط. */
-var FDP_V='1';var LIB={phase:0,type:'',q:'',ctx:'td',ret:'',loading:null,level:'base'};
+var FDP_V='2';var LIB={phase:0,type:'',q:'',ctx:'td',ret:'',loading:null,level:'base'};
 function libOn(){var s=DB.settings||{};if(tdRole()==='admin')return true;if(!s.libOn)return false;if(s.libBranches&&s.libBranches.length){var bs=tdMyBranches();return bs.some(function(b){return s.libBranches.indexOf(b)>=0;});}return true;}
 function libCanExport(){return tdRole()==='admin'||(CU&&CU.role==='director');}
 function fdpLoad(){
@@ -25754,7 +25758,7 @@ function fdpLoad(){
   LIB.loading=new Promise(function(res,rej){
     var go=function(){
       if(FDP.lib){res(FDP);return;}
-      var url=window.FDP_LIB_URL||('/drills.v1.json?v='+FDP_V);
+      var url=window.FDP_LIB_URL||('/drills.v'+FDP_V+'.json');
       fetch(url,{cache:'force-cache'}).then(function(r){return r.json();}).then(function(j){FDP.setLib(j);res(FDP);}).catch(function(e){LIB.loading=null;rej(e);});
     };
     if(window.FDP){go();return;}
@@ -25774,14 +25778,17 @@ function libOpen(ctx,gid){
     libRender();
   }).catch(function(){fpgHTML('مكتبة تمارين فارس','doc','',emptyBox('info','تعذّر تحميل المكتبة','تحقق من الاتصال ثم أعد المحاولة'),function(){});});
 }
-function libDrills(){var all=FDP.lib.drills.filter(function(d){return d.phase===LIB.phase;});if(LIB.type)all=all.filter(function(d){return d.type===LIB.type;});if(LIB.q){var q=coachKey(LIB.q);all=all.filter(function(d){return coachKey(d.title+' '+d.type+' '+(d.goals||[]).join(' ')).indexOf(q)>=0;});}return all;}
+function libHidden(){return (DB.settings&&DB.settings.libHidden)||[];}
+function libVisible(){var hid=libHidden();return FDP.lib.drills.filter(function(d){return hid.indexOf(d.code)<0;});}
+function libHideToggle(code){DB.settings=DB.settings||{};var a=DB.settings.libHidden=DB.settings.libHidden||[];var i=a.indexOf(code);if(i>=0)a.splice(i,1);else a.push(code);sv();logA((i>=0?'إظهار':'إخفاء')+' تمرين من مكتبة فارس: '+code,'doc','#E11D48');libShow(code);}
+function libDrills(){var all=(LIB.showHidden?FDP.lib.drills:libVisible()).filter(function(d){return d.phase===LIB.phase;});if(LIB.type)all=all.filter(function(d){return d.type===LIB.type;});if(LIB.q){var q=coachKey(LIB.q);all=all.filter(function(d){return coachKey(d.title+' '+d.type+' '+(d.goals||[]).join(' ')).indexOf(q)>=0;});}return all;}
 function libRender(){
   var ph=FDP.PH[LIB.phase-1];
   var h='<div class="lib-wrap">';
-  if(tdRole()==='admin'){var on=!!(DB.settings&&DB.settings.libOn);h+='<div class="jnote" style="margin-bottom:.8rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">'+ic('shield',12)+' <b>إدارة المكتبة:</b> <span>'+(on?'المكتبة متاحة للمدربين':'المكتبة مخفية عن المدربين (تظهر لمدير النظام فقط)')+'</span><button class="btn btn-sm '+(on?'btn-g':'btn-r')+'" onclick="libToggle()">'+(on?'إيقاف للمدربين':'إتاحة للمدربين')+'</button><button class="btn btn-g btn-sm" onclick="libEquipReport()">'+ic('list',12)+' احتياجات الأدوات</button><span style="color:var(--gray);font-size:11px">الإصدار '+esc(FDP.lib.v)+' · '+FDP.lib.drills.length+' تمريناً</span></div>';}
+  if(tdRole()==='admin'){var on=!!(DB.settings&&DB.settings.libOn);h+='<div class="jnote" style="margin-bottom:.8rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">'+ic('shield',12)+' <b>إدارة المكتبة:</b> <span>'+(on?'المكتبة متاحة للمدربين':'المكتبة مخفية عن المدربين (تظهر لمدير النظام فقط)')+'</span><button class="btn btn-sm '+(on?'btn-g':'btn-r')+'" onclick="libToggle()">'+(on?'إيقاف للمدربين':'إتاحة للمدربين')+'</button><button class="btn btn-g btn-sm" onclick="libEquipReport()">'+ic('list',12)+' احتياجات الأدوات</button><button class="btn btn-g btn-sm" onclick="LIB.showHidden=!LIB.showHidden;libRender()">'+ic('eye',12)+' '+(LIB.showHidden?'إخفاء المحذوفة':'عرض المحذوفة ('+libHidden().length+')')+'</button><span style="color:var(--gray);font-size:11px">الإصدار '+esc(FDP.lib.v)+' · '+libVisible().length+' تمريناً</span></div>';}
   h+='<div class="lib-ph">'+FDP.PH.map(function(p){var n=FDP.lib.drills.filter(function(d){return d.phase===p.n;}).length;return '<button class="lib-phb'+(LIB.phase===p.n?' on':'')+'" style="--c:'+p.color+'" onclick="LIB.phase='+p.n+';LIB.type=\'\';libRender()"><b>'+p.n+'</b><span>'+esc(p.name)+'</span><small>'+esc(p.age)+(n?' · '+n:'')+'</small></button>';}).join('')+'</div>';
-  var all=FDP.lib.drills.filter(function(d){return d.phase===LIB.phase;});
-  if(!all.length){h+=emptyBox('doc','تمارين هذه المرحلة في الدفعة القادمة','المرحلتان 1 و2 متاحتان الآن')+'</div>';fpgHTML('مكتبة تمارين فارس','doc','المرحلة '+ph.n+' · '+ph.name+' · '+ph.age,h,function(){});return;}
+  var all=(LIB.showHidden?FDP.lib.drills:libVisible()).filter(function(d){return d.phase===LIB.phase;});
+  if(!all.length&&!FDP.lib.drills.some(function(d){return d.phase===LIB.phase;})){h+=emptyBox('doc','تمارين هذه المرحلة في الدفعة القادمة','المرحلتان 1 و2 متاحتان الآن')+'</div>';fpgHTML('مكتبة تمارين فارس','doc','المرحلة '+ph.n+' · '+ph.name+' · '+ph.age,h,function(){});return;}
   var cnt={};all.forEach(function(d){cnt[d.type]=(cnt[d.type]||0)+1;});
   h+='<div class="lib-types"><button class="chip-t'+(LIB.type?'':' on')+'" onclick="LIB.type=\'\';libRender()">الكل <b>'+all.length+'</b></button>'+FDP.TYPES.filter(function(t){return cnt[t];}).map(function(t){return '<button class="chip-t'+(LIB.type===t?' on':'')+'" onclick="LIB.type=\''+esc(t).replace(/'/g,'')+'\';libRender()">'+esc(t)+' <b>'+cnt[t]+'</b></button>';}).join('')+'</div>';
   h+='<div class="usearch" style="margin:.6rem 0"><span class="ico">'+ic('search',14)+'</span><input id="lib-q" placeholder="ابحث باسم التمرين أو هدفه…" value="'+esc(LIB.q)+'" oninput="LIB.q=this.value;libRenderGrid()"></div>';
@@ -25790,9 +25797,9 @@ function libRender(){
   setTimeout(libPaintThumbs,30);
 }
 function libGridHTML(){var ds=libDrills();if(!ds.length)return emptyBox('search','لا نتائج','جرّب نوعاً آخر أو كلمة أخرى');
-  return '<div class="lib-grid">'+ds.map(function(d){var ph=FDP.PH[d.phase-1];return '<div class="lib-card" onclick="libShow(\''+d.code+'\')"><div class="lib-th"><img data-fdp="'+d.code+'" alt=""></div><div class="lib-b"><div class="lib-t">'+esc(d.title)+'</div><div class="lib-m"><span class="xkind" style="--kc:'+ph.color+'">'+esc(d.type)+'</span><span>'+ic('clock',10)+' '+d.dur+' د</span><span>'+ic('users',10)+' '+esc(d.players)+'</span><span>'+ic('pin',10)+' '+esc(libArea(d))+'</span></div><div class="lib-int">'+libDots(d.intensity)+'<small>'+esc(d.code)+'</small></div></div></div>';}).join('')+'</div>';}
+  return '<div class="lib-grid">'+ds.map(function(d){var ph=FDP.PH[d.phase-1];var hid=libHidden().indexOf(d.code)>=0;return '<div class="lib-card'+(hid?' lib-hid':'')+'" onclick="libShow(\''+d.code+'\')"><div class="lib-th">'+(hid?'<span class="lib-badge" style="position:absolute;top:8px;right:8px;background:var(--red)">محذوف</span>':'')+'<img data-fdp="'+d.code+'" alt=""></div><div class="lib-b"><div class="lib-t">'+esc(d.title)+'</div><div class="lib-m"><span class="xkind" style="--kc:'+ph.color+'">'+esc(d.type)+'</span><span>'+ic('clock',10)+' '+d.dur+' د</span><span>'+ic('users',10)+' '+esc(d.players)+'</span><span>'+ic('pin',10)+' '+esc(libArea(d))+'</span></div><div class="lib-int">'+libDots(d.intensity)+'<small>'+esc(d.code)+'</small></div></div></div>';}).join('')+'</div>';}
 function libRenderGrid(){var g=document.getElementById('lib-grid');if(g){var el=document.activeElement;g.innerHTML=libGridHTML();setTimeout(libPaintThumbs,20);}}
-function libPaintThumbs(){document.querySelectorAll('img[data-fdp]').forEach(function(im){if(im.src)return;var d=FDP.get(im.dataset.fdp);if(d)im.src=FDP.still(d,480);});}
+function libPaintThumbs(){var q=[].slice.call(document.querySelectorAll('img[data-fdp]')).filter(function(im){return !im.src;});(function next(){var im=q.shift();if(!im)return;var d=FDP.get(im.dataset.fdp);if(d&&!im.src){try{im.src=FDP.still(d,480);}catch(e){}}(window.requestIdleCallback||function(f){setTimeout(f,16);})(next);})();}
 function libArea(d){return Array.isArray(d.area)?d.area[0]+'×'+d.area[1]+' م':(d.area||'');}
 function libDots(n){var s='<span class="lib-dots">';for(var i=1;i<=5;i++)s+='<i class="'+(i<=n?'on':'')+'"></i>';return s+'</span>';}
 function libEquipChips(d){return '<div class="lib-eq">'+(d.equip||[]).map(function(e){return '<span class="chip-eq"><b>'+(e.n||1)+'</b> '+esc(FDP.EQ[e.t]||e.t)+(e.c?' <small>'+esc(FDP.EQC[e.c]||e.c)+'</small>':'')+'</span>';}).join('')+'</div>';}
@@ -25804,7 +25811,10 @@ function libShow(code){
   h+='<div class="lib-chips"><span class="chip" style="background:'+ph.color+';color:#fff">المرحلة '+ph.n+' · '+esc(ph.name)+' · '+esc(ph.age)+'</span><span class="chip">'+d.dur+' دقيقة</span><span class="chip">اللاعبون: '+esc(d.players)+'</span><span class="chip">المساحة: '+esc(libArea(d))+'</span><span class="chip">الشدّة '+libDots(d.intensity)+'</span></div>';
   h+='<div id="lib-player"></div>';
   h+='<div class="lib-lv"><span>المستوى:</span><button class="lv on" data-lv="base" onclick="libLevel(this)">أساسي</button><button class="lv" data-lv="easy" onclick="libLevel(this)">أسهل</button><button class="lv" data-lv="hard" onclick="libLevel(this)">أصعب</button><span id="lib-lvt" style="font-size:12px;color:var(--gray)"></span></div>';
-  if(LIB.ret)h+='<div class="xacts" style="margin:.8rem 0"><button class="btn btn-r" onclick="libUse(\''+d.code+'\')">'+ic('check',13)+' استخدم هذا التمرين في حصتي</button></div>';
+  var hiddenNow=libHidden().indexOf(d.code)>=0;
+  if(hiddenNow)h+='<div class="jnote" style="margin:.6rem 0;border-color:var(--red)">'+ic('info',12)+' هذا التمرين محذوف من المكتبة — لا يراه المدربون.</div>';
+  if(LIB.ret&&!hiddenNow)h+='<div class="xacts" style="margin:.8rem 0"><button class="btn btn-r" onclick="libUse(\''+d.code+'\')">'+ic('check',13)+' استخدم هذا التمرين في حصتي</button></div>';
+  if(tdRole()==='admin')h+='<div class="xacts" style="margin:.4rem 0 .8rem"><button class="btn btn-g btn-sm" style="color:'+(hiddenNow?'var(--green,#2F8F5B)':'var(--red)')+'" onclick="libHideToggle(\''+d.code+'\')">'+ic(hiddenNow?'refresh':'trash',12)+' '+(hiddenNow?'إعادة التمرين إلى المكتبة':'حذف التمرين من المكتبة')+'</button></div>';
   h+='<div class="lib-cols"><div>';
   h+='<div class="xsec"><div class="xsec-t">'+ic('pin',13)+' التنظيم</div><div class="xview-txt">'+esc(d.setup)+'</div></div>';
   h+='<div class="xsec"><div class="xsec-t">'+ic('list',13)+' طريقة الأداء</div><ol class="lib-ol">'+d.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></div>';
@@ -37230,7 +37240,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.28-r88</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.28-r89</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->

@@ -12,6 +12,8 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /drills.v1.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drills.v2.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
