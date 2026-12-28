@@ -7165,6 +7165,7 @@ function closeStoryView(){
 }
 var DB=migrate(Store.load())||defDB();
 function sv(){
+  try{if(typeof tkFlush==='function')tkFlush();}catch(e){}
   syncGlobalTeams();
   Store.save(DB);   /* في وضع السحابة: لا يفعل شيئاً — الحفظ عبر cloudQueue حصراً */
   if(typeof tdSyncSchedule==='function')tdSyncSchedule();
@@ -26031,7 +26032,9 @@ function dcDel(id){askConfirm('حذف هذا التحقق نهائياً؟',func
 
 /* ================= المهام (r94): مهام المدرب ومدير الفرع تُحسب من البيانات نفسها — بلا زر «تم» =================
    القاعدة: الباقي = المطلوب − المنجز، ولا يُخزَّن إلا ما لا يُستنتج (تنبيهات المدير، اعتماد النتائج، المهام المكلَّفة). */
-var TK={sheet:null};
+var TK={sheet:null,ev:{},cc:{},win:{}};
+function tkCacheOk(e){return e&&Date.now()-e.at<20000;}
+function tkFlush(){TK.ev={};TK.cc={};TK.win={};}
 function tkCfg(){var s=(DB.settings&&DB.settings.tk)||{};return {matches:+s.matches||2,period:+s.period||14,start:s.start||'2027-01-09',hrs:+s.hrs||24,fest:s.fest==null?1:+s.fest,per:s.per||'coach',evHrs:+s.evHrs||72};}
 function tkNow(){return new Date();}
 function tkISO(d){return calISO(d);}
@@ -26043,10 +26046,12 @@ function tkHM(t){if(!t)return '';var m=String(t).match(/^(\d{1,2}):(\d{2})/);if(
 function tkDayLbl(iso){try{return calD(iso+'T12:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});}catch(e){return iso;}}
 function tkPeriod(iso){/* فترة المباريات (14 يوماً) التي يقع فيها التاريخ */var c=tkCfg();var a=calD(c.start+'T12:00'),d=calD(iso+'T12:00');var diff=Math.floor((calMid(d)-calMid(a))/86400000);var idx=Math.floor(diff/c.period);var from=tkAddDays(c.start,idx*c.period);return {from:from,to:tkAddDays(from,c.period-1),idx:idx};}
 /* أحداث الفرع في مدى (حصص ووديات) بغض النظر عن نطاق المستخدم الحالي */
-function tkEvents(branch,from,to){var keep=AG.ctx,keepAct=TDACT;AG.ctx='ad';try{return agEventsTD(from,to,branch)||[];}catch(e){return [];}finally{AG.ctx=keep;TDACT=keepAct;}}
+function tkEvents(branch,from,to){var k=branch+'|'+from+'|'+to,c=TK.ev[k];if(tkCacheOk(c))return c.v;var keep=AG.ctx,keepAct=TDACT;AG.ctx='ad';var v=[];try{v=agEventsTD(from,to,branch)||[];}catch(e){v=[];}finally{AG.ctx=keep;TDACT=keepAct;}TK.ev[k]={at:Date.now(),v:v};return v;}
 function tkCoachGroups(cid){return (TDX().groups||[]).filter(function(gp){var cat=tdCat(gp.catId);return (gp.coachId||(cat&&cat.coachId)||'')===cid;});}
 function tkCoachBranches(c){var out=[];try{out=ACL.authBranches(c).slice();}catch(e){}if(!out.length&&c.branch)out.push(c.branch);tkCoachGroups(c.id).forEach(function(gp){if(gp.branch&&out.indexOf(gp.branch)<0)out.push(gp.branch);});return out;}
-function tkCoachSess(c,from,to){/* حصص المدرب في مدى: من أحداث فروعه، ما كان في مجموعاته */var gids=tkCoachGroups(c.id).map(function(g){return g.id;});if(!gids.length)return [];var out=[],seen={};tkCoachBranches(c).forEach(function(bn){tkEvents(bn,from,to).forEach(function(e){if(e.kind!=='train'||!e.src||e.src.type==='plan')return;var ids=e.src.gids||[e.src.gid];if(!ids.some(function(id){return gids.indexOf(id)>=0;}))return;if(e.status==='cancel')return;var k=e.key;if(seen[k])return;seen[k]=1;out.push(e);});});return out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.t1<b.t1?-1:1));});}
+function tkCoachSess(c,from,to){/* حصص المدرب في مدى — من نافذة واحدة محسوبة مرة (20 ثانية) */var k=c.id+'|'+tkWin0,w=TK.win[k];if(!tkCacheOk(w)){w={at:Date.now(),v:tkCoachSessRaw(c,tkWin0,tkWin1)};TK.win[k]=w;}return w.v.filter(function(e){return e.date>=from&&e.date<=to;});}
+var tkWin0='',tkWin1='';
+function tkCoachSessRaw(c,from,to){var gids=tkCoachGroups(c.id).map(function(g){return g.id;});if(!gids.length)return [];var out=[],seen={};tkCoachBranches(c).forEach(function(bn){tkEvents(bn,from,to).forEach(function(e){if(e.kind!=='train'||!e.src||e.src.type==='plan')return;var ids=e.src.gids||[e.src.gid];if(!ids.some(function(id){return gids.indexOf(id)>=0;}))return;if(e.status==='cancel')return;var k=e.key;if(seen[k])return;seen[k]=1;out.push(e);});});return out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:(a.t1<b.t1?-1:1));});}
 function tkPlanOK(p){return !!(p&&p.title&&(p.img||p.lib||p.video));}
 function tkCoachFriendlies(c){var gids=tkCoachGroups(c.id).map(function(g){return g.id;});return (TDX().friendlies||[]).filter(function(f){return gids.indexOf(f.groupId)>=0&&f.status!=='cancel'&&!f.rejected;});}
 function tkCoachPlayers(c){var gids=tkCoachGroups(c.id).map(function(g){return g.id;});return (TDX().players||[]).filter(function(p){return gids.indexOf(p.groupId)>=0&&(p.status||'active')!=='left'&&tdRosOn(p);});}
@@ -26056,7 +26061,9 @@ function tkLinkGo(t){var l=t&&t.link;if(!l||!l.pg)return "tdP('follow')";if(l.pg
 var TK_LINKS=[['agenda','التمارين والمباريات'],['attend','الحضور ووضع الملعب'],['squad','مجموعاتي'],['evals','تقييم اللاعبين'],['coacheval','تقييم المدربين'],['bank','بنك فارس'],['requests','الطلبات الفنية'],['players','اللاعبون'],['follow','المتابعة']];
 /* ---------- مهام المدرب ---------- */
 function tkCoach(c,iso){
-  iso=iso||tkISO(tkNow());var cfg=tkCfg(),now=tkMins(),out=[],ws=tkWeekStart(iso),we=tkAddDays(ws,6),isToday=iso===tkISO(tkNow());
+  iso=iso||tkISO(tkNow());var ck=c.id+'|'+iso,cc=TK.cc[ck];if(tkCacheOk(cc))return cc.v;var r=tkCoachCalc(c,iso);TK.cc[ck]={at:Date.now(),v:r};return r;}
+function tkCoachCalc(c,iso){
+  var cfg=tkCfg(),now=tkMins(),out=[],ws=tkWeekStart(iso),we=tkAddDays(ws,6),isToday=iso===tkISO(tkNow());tkWin0=tkAddDays(iso,-13);tkWin1=we>iso?we:iso;
   /* ١) تحضير الحصص */
   var past=tkCoachSess(c,tkAddDays(iso,-13),tkAddDays(iso,-1)).filter(function(e){return e.status!=='done';});
   var today=tkCoachSess(c,iso,iso),left=today.filter(function(e){return e.status!=='done';}),open=left.filter(function(e){return !isToday||!e.t2||now>=tpMin(e.t2);});
@@ -26067,7 +26074,7 @@ function tkCoach(c,iso){
   frs.filter(function(f){return f.approved&&!tkHasResult(f)&&String(f.dt||'').slice(0,10)<=iso&&(String(f.dt).slice(0,10)<iso||!isToday||now>=tpMin(String(f.dt).slice(11,16))+90);}).forEach(function(f){var d=String(f.dt).slice(0,10);out.push({k:'res',late:d<iso,now:true,due:d<iso?-1:1439,pr:1,n:1,b:'نتيجة المباراة',s:'ودية ضد '+(f.opp||'—')+'، '+tkDayLbl(d),bt:'سجّل',go:"tdFrRes('"+f.id+"')"});});
   /* ٣) حصص الأسبوع (تفاصيل الحصة) */
   var wk=tkCoachSess(c,ws,we),noPlan=wk.filter(function(e){return !tkPlanOK(e.plan)&&e.date>=iso;});var lateWk=wk.filter(function(e){return !tkPlanOK(e.plan)&&e.date<iso;});
-  if(noPlan.length||lateWk.length){var late=iso>ws;var f0=noPlan[0]||lateWk[0];out.push({k:'plan',late:late,now:!late,due:late?-1:(f0.date===iso&&f0.t1?tpMin(f0.t1):1439),pr:2,n:noPlan.length+lateWk.length,b:'حصص الأسبوع',s:late?'كان موعدها السبت — '+(f0.title||''):(f0.date===iso&&f0.t1?'حصة اليوم قبل '+tkHM(f0.t1):'آخر موعد السبت 11:59 م'),bt:'أضف',go:"tdPlanForSess('"+f0.src.gid+"','"+f0.date+"')"});}
+  if(noPlan.length||lateWk.length){var late=iso>ws&&(lateWk.length>0||noPlan.length>0&&iso>ws);var f0=noPlan[0]||lateWk[0];out.push({k:'plan',late:late,now:!late,due:late?-1:(f0.date===iso&&f0.t1?tpMin(f0.t1):1439),pr:2,n:noPlan.length+lateWk.length,b:'حصص الأسبوع',s:late?'كان موعدها السبت — '+(f0.title||''):(f0.date===iso&&f0.t1?'حصة اليوم قبل '+tkHM(f0.t1):'آخر موعد السبت 11:59 م'),bt:'أضف',go:"tdPlanForSess('"+f0.src.gid+"','"+f0.date+"')"});}
   /* ٤) مباريات ودية */
   var per=tkPeriod(iso),need=cfg.per==='group'?cfg.matches*Math.max(1,tkCoachGroups(c.id).length):cfg.matches;
   var live=frs.filter(function(f){var d=String(f.dt||'').slice(0,10);return d>=per.from&&d<=per.to;}),mr=Math.max(0,need-live.length);
@@ -26141,7 +26148,8 @@ function tkSheetCoach(cid){var c=tdCoach(cid);if(!c)return;var r=tkCoach(c);var 
   fpgHTML('نقص المدرب','whistle',esc(c.name),h,function(){tkRe();});}
 function tkWarn(cid){var c=tdCoach(cid);if(!c)return;var r=tkCoach(c);var items=r.out.filter(function(x){return x.late&&x.k!=='man';}).map(function(x){return x.b+(x.n>1?' ('+x.n+')':'');});var t=TDX();if(!t.tkAlerts)t.tkAlerts=[];t.tkAlerts.push({id:uid(),coachId:cid,week:tkWeekStart(tkISO(tkNow())),by:CU.name,at:Date.now(),items:items});tkDoneTick(tkMeStaffId());sv();logA('تنبيه مدرب بالنقص: '+c.name+' — '+items.join('، '),'bell','#E11D48');fpgHide();addN('أُرسل التنبيه',c.name+' — '+items.join('، '),'success');tkRe();}
 function tkMeStaffId(){try{var m=ACL.me();return m?m.id:(CU?CU.id:'');}catch(e){return CU?CU.id:'';}}
-function tkRe(){try{if(TDPAGE==='home')rTDHome();else if(TDPAGE==='follow')rTDFollow();}catch(e){}try{if(typeof ADPAGE!=='undefined'&&ADPAGE==='tasks'&&g('AD')&&g('AD').style.display==='block')rADTasks();}catch(e){}}
+function tkFlushSoon(){clearTimeout(TK._ft);TK._ft=setTimeout(tkFlush,25000);}
+function tkRe(){tkFlush();try{if(TDPAGE==='home')rTDHome();else if(TDPAGE==='follow')rTDFollow();}catch(e){}try{if(typeof ADPAGE!=='undefined'&&ADPAGE==='tasks'&&g('AD')&&g('AD').style.display==='block')rADTasks();}catch(e){}}
 /* ---------- العرض ---------- */
 function tkRowsHTML(items,o){o=o||{};return items.map(function(x){var cls=x.late?' late':(x.now?' now':'');var btn=o.readonly?'':(x.bt?'<button type="button" class="tk-go" onclick="'+(x.go||'').replace(/"/g,'&quot;')+'">'+esc(x.bt)+'</button>':'<span class="tk-wait">'+esc(x.wait||'')+'</span>');return '<div class="tk-row'+cls+'"><span class="tk-n">'+x.n+'</span><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small>'+btn+'</div>';}).join('');}
 function tkPanelHTML(r,title,sub){
@@ -26162,10 +26170,12 @@ function tkBranchSummary(bn,iso){var cs=tkBranchCoaches(bn),ss=tkBranchStaff(bn)
   ss.forEach(function(s){var r=tkManager(s,iso);rows.push({type:'staff',id:s.id,name:s.name,r:r,late:r.out.filter(function(x){return x.late;}).reduce(function(a,x){return a+x.n;},0),now:r.out.filter(function(x){return x.now&&!x.late;}).reduce(function(a,x){return a+x.n;},0)});});
   var done=0,all=0;rows.forEach(function(x){done+=x.r.done;all+=x.r.all;});
   return {bn:bn,rows:rows,done:done,all:all,pct:all?Math.round(done/all*100):100,late:rows.reduce(function(a,x){return a+x.late;},0)};}
-function tkAdminHomeHTML(){var brs=(TDX().branches||[]).map(function(b){return b.name;});if(!brs.length)return '';var iso=tkISO(tkNow());var sums=brs.map(function(bn){return tkBranchSummary(bn,iso);});
-  var h='<div class="tk-wrap"><div class="tk-head"><div><div class="eb" style="color:var(--red)">'+esc(tkDayLbl(iso))+'</div><h2>مهام الفروع اليوم</h2></div><button class="btn btn-g btn-sm" onclick="enterAD();adP(\'tasks\')">'+ic('list',12)+' المتابعة الكاملة</button></div><div class="tk-br">';
-  sums.forEach(function(s){var col=s.late?'var(--red)':(s.pct>=90?'#2F8F5B':'#D97706');h+='<button type="button" class="tk-brc" style="--c:'+col+'" onclick="enterAD();adP(\'tasks\');TKAD.branch=\''+esc(s.bn).replace(/'/g,'')+'\';rADTasks()"><b>'+esc(s.bn)+'</b><span class="tk-brp">'+s.pct+'%</span><small>'+s.rows.length+' موظفاً · '+(s.late?'<em>'+s.late+' متأخر</em>':'لا تأخير')+'</small></button>';});
-  return h+'</div></div>';}
+function tkAdminHomeHTML(){var brs=(TDX().branches||[]).map(function(b){return b.name;});if(!brs.length)return '';var iso=tkISO(tkNow());
+  /* الحساب مؤجّل بعد رسم الصفحة حتى لا تتجمّد — والفرع الحالي فقط (بقية الفروع في المتابعة الكاملة) */
+  setTimeout(function(){try{var el=g('tk-admin-br');if(!el)return;var list=TDACT&&brs.indexOf(TDACT)>=0?[TDACT]:brs.slice(0,1);var hh='';list.map(function(bn){return tkBranchSummary(bn,iso);}).forEach(function(s){hh+=tkBrCardHTML(s);});if(brs.length>list.length)hh+='<button type="button" class="tk-brc" style="--c:var(--gray)" onclick="enterAD();adP(\'tasks\')"><b>بقية الفروع ('+(brs.length-list.length)+')</b><span class="tk-brp" style="font-size:13px">المتابعة الكاملة</span><small>كل فرع وكل موظف والتقرير الشهري</small></button>';el.innerHTML=hh;hydrateIcons(el);}catch(e){console.warn('tk',e);var el2=g('tk-admin-br');if(el2)el2.innerHTML='<div class="tk-brc" style="--c:var(--gray)"><b>تعذّر الحساب</b><small>افتح المتابعة الكاملة</small></div>';}},60);
+  return '<div class="tk-wrap"><div class="tk-head"><div><div class="eb" style="color:var(--red)">'+esc(tkDayLbl(iso))+'</div><h2>مهام الفروع اليوم</h2></div><button class="btn btn-g btn-sm" onclick="enterAD();adP(\'tasks\')">'+ic('list',12)+' المتابعة الكاملة</button></div><div class="tk-br" id="tk-admin-br"><div class="tk-brc" style="--c:var(--brd)"><b>جارٍ الحساب…</b></div></div></div>';}
+function tkBrCardHTML(s){var h='';[s].forEach(function(s){var col=s.late?'var(--red)':(s.pct>=90?'#2F8F5B':'#D97706');h+='<button type="button" class="tk-brc" style="--c:'+col+'" onclick="enterAD();adP(\'tasks\');TKAD.branch=\''+esc(s.bn).replace(/'/g,'')+'\';rADTasks()"><b>'+esc(s.bn)+'</b><span class="tk-brp">'+s.pct+'%</span><small>'+s.rows.length+' موظفاً · '+(s.late?'<em>'+s.late+' متأخر</em>':'لا تأخير')+'</small></button>';});
+  return h;}
 /* ---------- صفحة الإدارة والمتابعة: المهام ---------- */
 var TKAD={branch:'',emp:'',month:tdMonthKey(),tab:'today'};
 function rADTasks(){var el=g('adc-tasks');if(!el)return;var t=TDX(),brs=(t.branches||[]).map(function(b){return b.name;});if(!TKAD.branch||brs.indexOf(TKAD.branch)<0)TKAD.branch=brs[0]||'';
@@ -26174,7 +26184,7 @@ function rADTasks(){var el=g('adc-tasks');if(!el)return;var t=TDX(),brs=(t.branc
   h+='<div class="tk-filt"><select onchange="TKAD.branch=this.value;TKAD.emp=\'\';rADTasks()">'+brs.map(function(b){return '<option'+(b===TKAD.branch?' selected':'')+'>'+esc(b)+'</option>';}).join('')+'</select>'+(TKAD.tab==='month'?'<input type="month" value="'+esc(TKAD.month)+'" onchange="TKAD.month=this.value;rADTasks()" style="direction:ltr">':'')+'</div>';
   if(TKAD.tab==='today')h+=tkAdTodayHTML();else if(TKAD.tab==='month')h+=tkAdMonthHTML();else h+=tkAdManualHTML();
   el.innerHTML=h;hydrateIcons(el);}
-function tkAdTodayHTML(){var iso=tkISO(tkNow()),s=tkBranchSummary(TKAD.branch,iso);
+function tkAdTodayHTML(){var iso=tkISO(tkNow()),s=tkBranchSummary(TKAD.branch,iso);tkFlushSoon();
   var h='<div class="tk-kpis"><div><b>'+s.pct+'%</b><small>إنجاز اليوم</small></div><div><b style="color:'+(s.late?'var(--red)':'inherit')+'">'+s.late+'</b><small>متأخر</small></div><div><b>'+s.rows.length+'</b><small>موظفاً</small></div></div>';
   if(!s.rows.length)return h+emptyBox('users','لا موظفون في هذا الفرع','أضف المدربين ومدير الفرع من الإدارة الفنية');
   s.rows.sort(function(a,b){return b.late-a.late||b.now-a.now||String(a.name).localeCompare(String(b.name),'ar');});
