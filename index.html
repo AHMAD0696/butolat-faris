@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="2026.12.29-r96">
+<meta name="build" content="2026.12.29-r97">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>أكاديمية فارس</title>
 <meta name="theme-color" content="#0F0F11">
@@ -4931,6 +4931,8 @@ body.wb-on #WB{display:block}
   .hmb{width:36px;height:36px;min-width:36px;min-height:36px}.pg-ic{width:30px;height:30px;min-width:30px;min-height:30px}.pg-ic>svg,.pg-ic svg:first-child{width:15px;height:15px}.pg-head{padding-bottom:.6rem;margin-bottom:.8rem;gap:.5rem}
   .uav{width:46px;height:46px;min-width:46px;min-height:46px;font-size:17px}.ce-ring{width:68px;height:68px;min-width:68px;min-height:68px}.ce-av{width:44px;height:44px;min-width:44px;min-height:44px}.evc-ring{width:36px;height:36px;min-width:36px;min-height:36px}.tdp-av{width:38px;height:38px;min-width:38px;min-height:38px}
   .usearch input{min-height:38px}.vsw{padding:.2rem .3rem}.fm-p{min-height:44px}
+  .wlc{padding:0 0 .6rem;margin-bottom:.8rem;gap:.5rem}.wlc-h{font-size:14px}.wlc-s{font-size:10.5px;margin-top:1px}.wlc-av{width:32px;height:32px;min-width:32px;min-height:32px}.wlc-meta .pg-chip,.wlc-meta span{min-height:24px;font-size:10px}
+  .hero,.td-hero{min-height:0}.td-hero{aspect-ratio:16/7}
   .pg-tx h1{font-size:14.5px}.dc-t{font-size:13.5px}.dc-s{font-size:11px}.sub-head h2,.sec-t h2{font-size:14px}.dgauge-n{font-size:26px}.astat b,.kpi b{font-size:20px}.qa-t{font-size:12.5px}.qa-s{font-size:10.5px}
   #tour-card{top:auto!important;left:12px!important;right:12px!important;bottom:12px!important;transform:none!important;width:auto;max-height:70vh;overflow:auto}
   .bank-sec{flex-direction:column;align-items:stretch;gap:.3rem;margin:.2rem 0 .6rem}
@@ -5098,7 +5100,7 @@ body.wb-on #WB{display:block}
     <div class="lerr" id="n-err">يرجى إدخال اسمك أولاً</div>
     <button type="button" class="lnk-forgot" onclick="askReset()">نسيت الرمز السري؟</button>
     <div class="llink">ولي أمر؟ <button onclick="openJoin()">كيف أدخل</button></div>
-    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.29-r96</div>
+    <div class="ls-ver" id="ls-ver" data-notr>v2026.12.29-r97</div>
   </div>
   <div class="lbox" id="ls-s2" style="display:none">
     <button class="bkbtn" onclick="goBack()">رجوع</button>
@@ -18687,8 +18689,8 @@ function rTDHomeCoach(){
   var openTasks=(t.tasks||[]).filter(function(x){return x.status!=='done'&&x.status!=='closed'&&myC&&x.coachId===myC.id;});
   var al=[];try{al=tdAlerts();}catch(e){}
   var h=welcomeHTML('حصتك القادمة ومجموعاتك في مكان واحد');
-  h+=tdHeroHTML();
   try{if(myC)h+=tkCoachAlertsHTML(myC);h+=tkHomeHTML();}catch(e){console.warn('tk',e);}
+  h+=tdHeroHTML();
   /* ١) اليوم */
   var ns='';try{ns=tdNextSessCard();}catch(e){ns='';}
   if(ns)h+='<div class="dash ch-dash">'+ns+'</div>';
@@ -18737,8 +18739,8 @@ function rTDHomeStaff(){
   var openTasks=(t.tasks||[]).filter(function(x){if(x.status==='done'||x.status==='closed')return false;var c=tdCoach(x.coachId);return c&&cs.some(function(z){return z.id===c.id;});});
   var al=[];try{al=tdAlerts();}catch(e){}
   var h=welcomeHTML(brs.length===1?'نظرة سريعة على '+esc(brs[0]):'نظرة سريعة على فروعك');
-  h+=tdHeroHTML();
   try{h+=tkHomeHTML();}catch(e){console.warn('tk',e);}
+  h+=tdHeroHTML();
   var ns='';try{ns=tdNextSessCard();}catch(e){ns='';}
   if(ns)h+='<div class="dash ch-dash">'+ns+'</div>';
   /* أرقام الفرع */
@@ -18805,9 +18807,9 @@ function rTDHome(){
   var al=tdAlerts();
   var openNotes=(t.notes||[]).filter(function(n){return n.status==='open'&&(r==='admin'||!n.branch||brs.indexOf(n.branch)>-1);});
   var h=welcomeHTML(r==='coach'?'هذه نظرة سريعة على مجموعاتك ولاعبيك':(r==='staff'?'هذه نظرة سريعة على فرعك':'هذه نظرة سريعة على العمل الفني في الأكاديمية'));
+  try{h+=tkHomeHTML();}catch(e){console.warn('tk',e);}
   h+=tdHeroHTML();
   h+=tdHead('chart','الرئيسية','نظرة عامة على العمل الفني — '+tdMonthLabel(m),'<span class="pg-chip">'+ic('cal',12)+' '+tdMonthLabel(m)+'</span>');
-  try{h+=tkHomeHTML();}catch(e){console.warn('tk',e);}
   h+=tdDashHTML(ps,gs,late,up,openTasks);
   /* أزرار سريعة */
   h+='<div class="qa">';
@@ -24627,7 +24629,7 @@ function tourKey(){return 'fa_tour1_'+((CU&&CU.id)||'');}
 function tourDone(){try{return localStorage.getItem(tourKey())==='done';}catch(e){return true;}}
 function tourMark(){try{localStorage.setItem(tourKey(),'done');}catch(e){}}
 function tourSteps(role){
-  var W={pg:'',center:true,title:'أهلاً بك في أكاديمية فارس',text:'',tip:''};
+  var W={pg:'',center:true,title:'أهلاً بك في أكاديمية فارس',text:'',tip:(window.innerWidth<=640?'بالجوال: تنتقل بين الصفحات من زر القائمة ☰ أعلى الصفحة — والجولة تنقلك تلقائياً لكل صفحة.':'')};
   if(role==='coach')return [
     Object.assign({},W,{text:'هذه جولة سريعة (دقيقتان) تعرّفك على أهم ما تحتاجه كمدرب. في كل خطوة جرّب الصفحة بنفسك ثم اضغط «التالي» — ويمكنك التخطي في أي وقت.'}),
     {pg:'home',title:'الرئيسية',text:'نظرة يومك: حصص اليوم، التقييمات المتأخرة، والمباريات القادمة. كل بطاقة تنقلك لمكانها.'},
@@ -24686,8 +24688,11 @@ function tourShow(){
 function tourTarget(s){
   if(s.center||!s.pg)return null;
   var sb=document.querySelector('#td-sbar-links [data-pg="'+s.pg+'"]');
-  if(sb&&sb.offsetParent&&sb.getBoundingClientRect().width>0)return sb;
-  var pc=g('tdc-'+s.pg);var hd=pc&&(pc.querySelector('.pg-head')||pc.firstElementChild);
+  /* r97: بالجوال الشريط الجانبي درج خارج الشاشة — كان يُضاء خارج العرض فتظلم الصفحة كلها */
+  if(sb&&sb.offsetParent){var sr=sb.getBoundingClientRect();if(sr.width>0&&sr.left>=0&&sr.right<=window.innerWidth)return sb;}
+  var pc=g('tdc-'+s.pg);if(!pc)return null;
+  var hd=pc.querySelector('.pg-head')||pc.querySelector('.wlc')||pc.firstElementChild;
+  while(hd&&hd.getBoundingClientRect().height<8)hd=hd.nextElementSibling;
   return hd&&hd.getBoundingClientRect().height>0?hd:null;
 }
 function tourPaint(){
@@ -24714,7 +24719,8 @@ function tourPos(){
   var s=TOUR.steps[TOUR.i];if(!s)return;var spot=g('tour-spot'),card=g('tour-card');if(!spot||!card)return;
   var t=tourTarget(s);
   if(!t){spot.className='none';spot.style.cssText='top:50%;left:50%;width:0;height:0';card.className='center';card.style.top='';card.style.left='';return;}
-  try{t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}catch(e){try{t.scrollIntoView(false);}catch(e2){}}
+  var mob=window.innerWidth<=640;
+  try{t.scrollIntoView({block:mob?'start':'nearest',inline:'nearest',behavior:'instant'});if(mob)window.scrollTo({top:Math.max(0,window.scrollY-72),behavior:'instant'});}catch(e){try{t.scrollIntoView(false);}catch(e2){}}
   var r=t.getBoundingClientRect(),pad=6;
   spot.className='';spot.style.cssText='top:'+(r.top-pad)+'px;left:'+(r.left-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+(r.height+pad*2)+'px';
   card.className='';
@@ -37732,7 +37738,7 @@ function rTDTplan(){xSet('td');g('tdc-tplan').innerHTML=xTpHTML();hydrateIcons(g
   <div id="lbx-top"><div id="lbx-cap"></div><button id="lbx-x" onclick="lbxClose()" aria-label="إغلاق">&times;</button></div>
   <div id="lbx-wrap"><img id="lbx-img" alt=""></div>
   <div id="lbx-hint">اضغط الصورة للتكبير • اضغط الخلفية للإغلاق</div>
-<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.29-r96</div>
+<div id="build-tag" style="position:fixed;bottom:4px;left:8px;z-index:5;font-size:9px;color:rgba(255,255,255,.25);pointer-events:none;direction:ltr">v2026.12.29-r97</div>
 </div>
 
 <!-- نافذة تفعيل اللاعب: خارج #APP لأنها تُستخدم من شاشة الدخول قبل ظهور التطبيق -->
